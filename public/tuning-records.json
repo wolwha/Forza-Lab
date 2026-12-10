@@ -1,0 +1,104 @@
+
+[
+  {
+    "tuning_id": "fxxk-wp-road-001",
+    "car_id": "https://forzagarage.com/cars/ferrari-fxx-k-evo-welcome-pack-2018/",
+    "tuning_name": "FXX-K EVO 로드 레이스 세팅",
+    "tuning_purpose": "로드 레이스",
+    "pi_rating": 998,
+    "created_at": "2026-11-12",
+    "description": "고속 주행 안정성과 코너링 성능을 고려한 테스트용 세팅입니다.",
+    "installed_parts": [
+      {
+        "category": "엔진 및 흡기",
+        "part_name": "기본 엔진"
+      },
+      {
+        "category": "엔진 및 흡기",
+        "part_name": "레이스 흡기"
+      },
+      {
+        "category": "엔진 및 흡기",
+        "part_name": "레이스 배기"
+      },
+      {
+        "category": "엔진 및 흡기",
+        "part_name": "레이스 캠샤프트"
+      },
+      {
+        "category": "엔진 및 흡기",
+        "part_name": "레이스 밸브"
+      },
+      {
+        "category": "구동계",
+        "part_name": "기본 구동계"
+      },
+      {
+        "category": "구동계",
+        "part_name": "레이스 클러치"
+      },
+      {
+        "category": "구동계",
+        "part_name": "레이스 변속기"
+      },
+      {
+        "category": "구동계",
+        "part_name": "레이스 구동축"
+      },
+      {
+        "category": "구동계",
+        "part_name": "레이스 디퍼렌셜"
+      },
+      {
+        "category": "브레이크 및 섀시",
+        "part_name": "레이스 브레이크"
+      },
+      {
+        "category": "브레이크 및 섀시",
+        "part_name": "레이스 스프링 및 댐퍼"
+      },
+      {
+        "category": "브레이크 및 섀시",
+        "part_name": "레이스 전륜 안티롤 바"
+      },
+      {
+        "category": "브레이크 및 섀시",
+        "part_name": "레이스 후륜 안티롤 바"
+      },
+      {
+        "category": "브레이크 및 섀시",
+        "part_name": "레이스 경량화"
+      },
+      {
+        "category": "타이어 및 휠",
+        "part_name": "슬릭 타이어"
+      },
+      {
+        "category": "타이어 및 휠",
+        "part_name": "전륜 타이어 폭 업그레이드"
+      },
+      {
+        "category": "타이어 및 휠",
+        "part_name": "후륜 타이어 폭 업그레이드"
+      },
+      {
+        "category": "에어로",
+        "part_name": "기본 프론트 범퍼"
+      },
+      {
+        "category": "에어로",
+        "part_name": "기본 리어 윙"
+      }
+    ],
+    "tuning_values": {
+      "tire_pressure_front": 28.0,
+      "tire_pressure_rear": 27.5,
+      "final_drive": 3.8,
+      "camber_front": -1.2,
+      "camber_rear": -0.8,
+      "toe_front": 0.0,
+      "toe_rear": 0.0,
+      "caster": 6.5
+    }
+  }
+]

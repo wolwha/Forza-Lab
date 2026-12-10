@@ -1,0 +1,574 @@
+{
+  "source_url": "https://forzagarage.com/cars/abarth-595-esseesse-1968/",
+  "image_url": "https://pub-b1b0dda9cb0644008ffedffa8be50cbf.r2.dev/heros/FIA_595SS_68.webp",
+  "specifications": {
+    "Identity 11": {
+      "Year": {
+        "value": 1968,
+        "raw": "1968"
+      },
+      "Make": {
+        "value": "Abarth",
+        "raw": "Abarth"
+      },
+      "Model": {
+        "value": "595 esseesse",
+        "raw": "595 esseesse"
+      },
+      "Model (short)": {
+        "value": "Abarth 595 '68",
+        "raw": "Abarth 595 '68"
+      },
+      "Media name": {
+        "value": "FIA_595SS_68",
+        "raw": "FIA_595SS_68"
+      },
+      "Class": {
+        "value": "D",
+        "raw": "D"
+      },
+      "Performance index": {
+        "value": 100,
+        "raw": "100"
+      },
+      "PI (raw)": {
+        "value": 0,
+        "raw": "0"
+      },
+      "Car type": {
+        "value": "Production",
+        "raw": "Production"
+      },
+      "Country": {
+        "value": "Italy",
+        "raw": "Italy"
+      },
+      "Region": {
+        "value": "Europe",
+        "raw": "Europe"
+      }
+    },
+    "Classification & availability 15": {
+      "Rarity score (0-10)": {
+        "value": 0,
+        "raw": "0"
+      },
+      "Family - special": {
+        "value": "2 Doors",
+        "raw": "2 Doors"
+      },
+      "Convertible": {
+        "value": "None",
+        "raw": "None"
+      },
+      "Unicorn": {
+        "value": "No",
+        "raw": "No"
+      },
+      "Arcade": {
+        "value": "No",
+        "raw": "No"
+      },
+      "Open cockpit": {
+        "value": "No",
+        "raw": "No"
+      },
+      "Open wheel": {
+        "value": "No",
+        "raw": "No"
+      },
+      "Base cost": {
+        "value": "25,000 CR",
+        "raw": "25,000 CR"
+      },
+      "Content ID": {
+        "value": 99,
+        "raw": "99"
+      },
+      "Model ID": {
+        "value": 2017,
+        "raw": "2017"
+      },
+      "Hidden from Autoshow": {
+        "value": "No",
+        "raw": "No"
+      },
+      "Hidden from Auction House": {
+        "value": "No",
+        "raw": "No"
+      },
+      "Has livery": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "Has race livery": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "Has car experience": {
+        "value": "No",
+        "raw": "No"
+      }
+    },
+    "Engine & drivetrain 12": {
+      "Engine config": {
+        "value": "Inline Engine",
+        "raw": "Inline Engine"
+      },
+      "Cylinders": {
+        "value": 2,
+        "raw": "2"
+      },
+      "Aspiration": {
+        "value": "Normally Aspirated",
+        "raw": "Normally Aspirated"
+      },
+      "Displacement": {
+        "value": "594 cc",
+        "raw": "594 cc"
+      },
+      "Powertrain ID": {
+        "value": 3,
+        "raw": "3"
+      },
+      "Engine placement": {
+        "value": "Rear-engine",
+        "raw": "Rear-engine"
+      },
+      "Drive type": {
+        "value": "RWD",
+        "raw": "RWD"
+      },
+      "Gears": {
+        "value": 4,
+        "raw": "4"
+      },
+      "Peak power (sim)": {
+        "value": 209.981,
+        "raw": "209.981"
+      },
+      "Peak torque (sim)": {
+        "value": 0.46,
+        "raw": "0.46"
+      },
+      "Redline (sim, rad/s)": {
+        "value": 628.3,
+        "raw": "628.3"
+      },
+      "Peak power RPM (sim, rad/s)": {
+        "value": 523.599,
+        "raw": "523.599"
+      }
+    },
+    "Performance - manufacturer spec 3": {
+      "0-60 mph": {
+        "value": "28.25 s",
+        "raw": "28.25 s"
+      },
+      "0-100 mph": {
+        "value": "80 s",
+        "raw": "80 s"
+      },
+      "Top speed": {
+        "value": "70 mph",
+        "raw": "70 mph"
+      }
+    },
+    "Performance - in-game sim 7": {
+      "0-60 mph (sim)": {
+        "value": "20.6 s",
+        "raw": "20.6 s"
+      },
+      "Quarter mile (sim)": {
+        "value": "21.466 s",
+        "raw": "21.466 s"
+      },
+      "Quarter mile trap speed (sim)": {
+        "value": "60.848 mph",
+        "raw": "60.848 mph"
+      },
+      "Top speed (sim)": {
+        "value": "73.856 mph",
+        "raw": "73.856 mph"
+      },
+      "Braking 60-0 (sim)": {
+        "value": "182.757 ft",
+        "raw": "182.757 ft"
+      },
+      "Lateral g at 60 mph (sim)": {
+        "value": "0.729 g",
+        "raw": "0.729 g"
+      },
+      "Lateral g at 120 mph (sim)": {
+        "value": "0.736 g",
+        "raw": "0.736 g"
+      }
+    },
+    "Catalog ratings (0-10) 8": {
+      "Speed": {
+        "value": 2.58,
+        "raw": "2.58"
+      },
+      "Handling": {
+        "value": 3.79,
+        "raw": "3.79"
+      },
+      "Acceleration": {
+        "value": 1.69,
+        "raw": "1.69"
+      },
+      "Braking": {
+        "value": 1.96,
+        "raw": "1.96"
+      },
+      "Launch": {
+        "value": 2.62,
+        "raw": "2.62"
+      },
+      "Offroad": {
+        "value": 5.17,
+        "raw": "5.17"
+      },
+      "Min offroad perf": {
+        "value": 0,
+        "raw": "0"
+      },
+      "Max upgrade wizard perf": {
+        "value": 0.55,
+        "raw": "0.55"
+      }
+    },
+    "Weight, balance & traction 7": {
+      "Curb weight": {
+        "value": "570 kg",
+        "raw": "570 kg"
+      },
+      "Weight distribution (front %)": {
+        "value": "42 %",
+        "raw": "42 %"
+      },
+      "Front ride height": {
+        "value": "0.16 m",
+        "raw": "0.16 m"
+      },
+      "Rear ride height": {
+        "value": "0.16 m",
+        "raw": "0.16 m"
+      },
+      "Road traction": {
+        "value": 0.888,
+        "raw": "0.888"
+      },
+      "Offroad traction": {
+        "value": 0.871,
+        "raw": "0.871"
+      },
+      "Snow traction": {
+        "value": 0.893,
+        "raw": "0.893"
+      }
+    },
+    "Tires & wheels 8": {
+      "Stock tire compound": {
+        "value": "Road",
+        "raw": "Road"
+      },
+      "Front tire": {
+        "value": "125/80 R12",
+        "raw": "125/80 R12"
+      },
+      "Rear tire": {
+        "value": "125/80 R12",
+        "raw": "125/80 R12"
+      },
+      "Stock wheel": {
+        "value": "NULL",
+        "raw": "NULL"
+      },
+      "Caliper color (front)": {
+        "value": "#808080",
+        "raw": "#808080"
+      },
+      "Caliper color (rear)": {
+        "value": "#808080",
+        "raw": "#808080"
+      },
+      "Caliper angle (front)": {
+        "value": "0 deg",
+        "raw": "0 deg"
+      },
+      "Caliper angle (rear)": {
+        "value": "0 deg",
+        "raw": "0 deg"
+      }
+    },
+    "Aero 11": {
+      "Downforce front": {
+        "value": -8.89,
+        "raw": "-8.89"
+      },
+      "Downforce rear": {
+        "value": -2.51,
+        "raw": "-2.51"
+      },
+      "Longitudinal drag": {
+        "value": 192.57,
+        "raw": "192.57"
+      },
+      "Vertical drag": {
+        "value": 500,
+        "raw": "500"
+      },
+      "Lateral drag front": {
+        "value": 210,
+        "raw": "210"
+      },
+      "Lateral drag rear": {
+        "value": 290,
+        "raw": "290"
+      },
+      "Front downforce clamp": {
+        "value": "140 kg",
+        "raw": "140 kg"
+      },
+      "Rear downforce clamp": {
+        "value": "260 kg",
+        "raw": "260 kg"
+      },
+      "Downforce scale": {
+        "value": 1,
+        "raw": "1"
+      },
+      "Drag scale": {
+        "value": 1,
+        "raw": "1"
+      },
+      "Wing mask": {
+        "value": 1,
+        "raw": "1"
+      }
+    },
+    "Physics (advanced) 55": {
+      "CarClassModifier": {
+        "value": 0,
+        "raw": "0"
+      },
+      "Body material": {
+        "value": "Aluminum",
+        "raw": "Aluminum"
+      },
+      "SpeedLimiterID": {
+        "value": 0,
+        "raw": "0"
+      },
+      "AutoSteerOverrideID": {
+        "value": 2,
+        "raw": "2"
+      },
+      "FixListingRearFricScale": {
+        "value": 1.35,
+        "raw": "1.35"
+      },
+      "FixListingNormSlip0": {
+        "value": 0.5,
+        "raw": "0.5"
+      },
+      "FixListingNormSlip1": {
+        "value": 1,
+        "raw": "1"
+      },
+      "FixListingSteerAngle0": {
+        "value": 0.5,
+        "raw": "0.5"
+      },
+      "FixListingSteerAngle1": {
+        "value": 1,
+        "raw": "1"
+      },
+      "BodyAeroAngleZeroDownforce": {
+        "value": 45,
+        "raw": "45"
+      },
+      "BodyAeroWIForceScale": {
+        "value": 0.71,
+        "raw": "0.71"
+      },
+      "TireAeroHackShouldApply": {
+        "value": "No",
+        "raw": "No"
+      },
+      "TireAeroHackMinSpringLoad": {
+        "value": 5,
+        "raw": "5"
+      },
+      "TireAeroHackMaxSpringLoad": {
+        "value": 5,
+        "raw": "5"
+      },
+      "AIPlayerID": {
+        "value": 0,
+        "raw": "0"
+      },
+      "SimPeakTorqueAngVel": {
+        "value": 377,
+        "raw": "377"
+      },
+      "GameTorqueScale": {
+        "value": 0.85,
+        "raw": "0.85"
+      },
+      "GameDownforceScaleOffroad": {
+        "value": 1,
+        "raw": "1"
+      },
+      "IsPurchased": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "IsInstalled": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "GaugeID": {
+        "value": -1,
+        "raw": "-1"
+      },
+      "IsCarExperienceUnlocked": {
+        "value": "No",
+        "raw": "No"
+      },
+      "IsDrivable": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "LatFrontScalarMax": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LatFrontScalarClamp": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LatRearScalarMax": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LatRearScalarClamp": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongAccelFrontScalarMax": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongAccelFrontScalarClamp": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongAccelRearScalarMax": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongAccelRearScalarClamp": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongBrakeFrontScalarMax": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongBrakeFrontScalarClamp": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongBrakeRearScalarMax": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "LongBrakeRearScalarClamp": {
+        "value": 0.84,
+        "raw": "0.84"
+      },
+      "IsCameraCollidable": {
+        "value": "No",
+        "raw": "No"
+      },
+      "UseBoxCameraCollision": {
+        "value": "No",
+        "raw": "No"
+      },
+      "PuddleScale": {
+        "value": 0.526,
+        "raw": "0.526"
+      },
+      "AssistsTCSSlipDefTakeoff": {
+        "value": 33,
+        "raw": "33"
+      },
+      "AssistsTCSSlipDefMoving": {
+        "value": 0.3,
+        "raw": "0.3"
+      },
+      "AssistsTCSControlSpeed": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "AssistsTCSFullEffectFricDiff": {
+        "value": 0.55,
+        "raw": "0.55"
+      },
+      "AssistsTCSFullSteerSlipScaleRWD": {
+        "value": 1.6,
+        "raw": "1.6"
+      },
+      "AssistsTCSFullSteerSlipScaleFWD": {
+        "value": 1,
+        "raw": "1"
+      },
+      "AssistsTCSFullSteerSlipScaleAWD": {
+        "value": 1.6,
+        "raw": "1.6"
+      },
+      "DoNotAllowRemovalFromGarage": {
+        "value": "No",
+        "raw": "No"
+      },
+      "VisibleOnlyIfOwned": {
+        "value": "No",
+        "raw": "No"
+      },
+      "UseTireRigidBodies": {
+        "value": "No",
+        "raw": "No"
+      },
+      "UseMultiRaycastTireCollision": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "SprungForcesApplyToFullCarMass": {
+        "value": "Yes",
+        "raw": "Yes"
+      },
+      "Brake profile": {
+        "value": "Cult Classics",
+        "raw": "Cult Classics"
+      },
+      "RaceMode": {
+        "value": "No",
+        "raw": "No"
+      },
+      "UseForcePropLongTorque": {
+        "value": "No",
+        "raw": "No"
+      },
+      "TurnOffHeadlightsInAutoShow": {
+        "value": "No",
+        "raw": "No"
+      },
+      "ShowDriverInExteriorCamera": {
+        "value": "Yes",
+        "raw": "Yes"
+      }
+    }
+  }
+}
