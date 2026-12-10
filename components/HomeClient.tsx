@@ -325,49 +325,8 @@ export default function HomeClient() {
 
   if (!isLoggedIn) {
     return (
-      <div className="h-screen bg-zinc-950 text-zinc-100 overflow-y-scroll snap-y snap-mandatory scroll-smooth scrollbar-none">
-        <section className="h-screen w-full snap-start flex flex-col justify-center items-center text-center px-6 space-y-6">
-          <span className="inline-block text-xs bg-orange-500/10 text-orange-400 px-3 py-1.5 rounded-full border border-orange-500/20 font-semibold">
-            AI Powered Tunning Support
-          </span>
-
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight">
-            포르자 튜닝을 쉽게!
-          </h1>
-
-          <p className="text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            어려운 튜닝, 쉽고 간단하게 접근하기
-          </p>
-        </section>
-
-        <section className="h-screen w-full snap-start flex flex-col justify-center items-center text-center px-6 space-y-4">
-          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-            🛞 AI와 함께하는 튜닝 🛞
-          </h3>
-
-          <p className="text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            어렵고 복잡한 튜닝, AI와 함께 입문하세요
-          </p>
-        </section>
-
-        <section className="h-screen w-full snap-start flex flex-col justify-center items-center text-center px-6 space-y-6">
-          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-            🚘 내 차고 관리 🚘
-          </h3>
-
-          <p className="text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            내 차량과 튜닝 목록을 한번에 관리하세요
-          </p>
-
-          <div className="flex justify-center gap-4 pt-4">
-            <button
-              onClick={() => handleLoginToggle(true)}
-              className="px-6 py-3 bg-orange-500 hover:bg-orange-400 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-orange-500/20"
-            >
-              지금 바로 시작하기
-            </button>
-          </div>
-        </section>
+      <div className="min-h-screen bg-linear-to-bl from-green-300 to-blue-200 px-30 py-7">
+        <button className='w-full' onClick={() => handleLoginToggle(true)}>로그인</button>
       </div>
     );
   }
@@ -375,12 +334,12 @@ export default function HomeClient() {
   return (
     <div className="min-h-screen bg-linear-to-bl from-green-300 to-blue-200 px-30 py-7">
       {/* 유저 헤더 */}
-      <div className='w-full h-30 flex grid-cols-2 border-b-black border-b-5 mb-1 relative'>
+      <div className='w-full h-30 flex grid-cols-2 border-b-black border-b-10 mb-1 relative'>
+        {/* 차량 정보 박스 */}
         <div className='text-black flex justify-center items-center px-10 gap-15'>
           <div className='border w-50 h-full'>차량 이미지</div>
-          {/* 차량 정보 박스 */}
-          <div className='w-auto h-full justify-center items-center grid'>
-            <div className='w-18.75 h-auto bg-blue-400 flex px-2 gap-2'>
+          <div className='w-auto h-full justify-center items-center'>
+            <div className='w-20.25 h-auto bg-blue-400 flex px-2 gap-2 text-lg'>
               <div className='text-white font-bold flex justify-center items-center'>D</div>
               <div className='bg-black px-2 my-1 w-auto text-white font-bold h-full'>100</div>
             </div>
@@ -391,8 +350,13 @@ export default function HomeClient() {
             <span className='text-white font-bold text-4xl'>2CV</span>
           </div>
         </div>
-        <div className='text-black absolute right-0 h-full flex justify-center items-center px-5'>
-          user
+        {/* 유저 정보 박스 */}
+        <div className='text-black absolute right-0 h-full flex justify-center items-center px-5 gap-5'>
+          <div className='bg-white w-20 h-20 shadow-lg shadow-black/50'>profile image</div>
+          <div className='grid justify-start items-start'>
+            <span className='font-bold text-3xl text-white'>username</span>
+            <button className='w-fit px-5 py-0.5 bg-orange-400/80' onClick={() => handleLoginToggle(false)}>logout</button>
+          </div>
         </div>
       </div>
       {/* 내비 버튼 */}
@@ -406,6 +370,21 @@ export default function HomeClient() {
         </div>
         <button className='w-15 h-full bg-white text-black absolute right-0 flex justify-center items-center'><TbArrowBadgeRightFilled className='size-6.5' /></button>
       </nav>
+      {/* 컨텐츠 박스 */}
+      <div className='h-full my-5 flex gap-2'>
+        <div className='border h-170 w-fit font-bold text-5xl px-20 flex justify-center items-center rounded-2xl'>나의 차량</div>
+          <div className='grid w-full gap-2'>
+            <div className='border rounded-2xl'>나의 차량 라인업</div>
+            <div className='flex w-full gap-2'>
+              <div className='border w-full rounded-2xl'>텔레메트리 연동 현황</div>
+              <div className='w-full gap-2 grid'>
+                <div className='border rounded-2xl'>계정 설정</div>
+                <div className='border rounded-2xl'></div>
+              </div>
+            </div>
+          </div>
+          <div className='border h-170 w-fit font-bold text-5xl px-20 flex justify-center items-center rounded-2xl'>나의 차량</div>
+      </div>
     </div>
   );
 }
