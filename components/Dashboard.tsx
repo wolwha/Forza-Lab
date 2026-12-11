@@ -1,20 +1,41 @@
-import React from 'react'
+import Buttons from "./Buttons";
+import telemetry from "@/public/텔레메트리 배경.webp";
+import setting from "@/public/설정 배경.webp";
 
 export default function Dashboard() {
   return (
-          <div className='h-full my-5 flex gap-2'>
-        <div className='border h-170 w-fit font-bold text-5xl px-20 flex justify-center items-center rounded-2xl'>나의 차량</div>
-          <div className='grid w-full gap-2'>
-            <div className='border rounded-2xl'>나의 차량 라인업</div>
-            <div className='flex w-full gap-2'>
-              <div className='border w-full rounded-2xl'>텔레메트리 연동 현황</div>
-              <div className='w-full gap-2 grid'>
-                <div className='border rounded-2xl'>계정 설정</div>
-                <div className='border rounded-2xl'></div>
-              </div>
-            </div>
+    <div className="h-full mt-5 flex gap-2">
+      <Buttons title="나의 차량" size="large-Tiles" link="/garage" />
+      <div className="grid w-full gap-2">
+        <Buttons
+          title="나의 차량 라인업"
+          size="bg-linear-to-bl from-skyblue-600 to-blue-400"
+          text="absolute top-10 left-10 text-3xl"
+        />
+        <div className="flex w-full gap-2">
+          <Buttons
+            title="최근 튜닝"
+            size="w-full"
+            text="absolute top-5 left-5 text-2xl"
+          />
+          <div className="w-full gap-2 grid">
+            <Buttons
+              title="텔레메트리"
+              image={telemetry}
+              text="absolute text-white left-5 top-5 text-2xl"
+              comment="차량 데이터 기록하러 가기"
+              commposition="absolute text-white bottom-5 left-5 text-xs"
+              link="/telemetry"
+            />
+            <Buttons
+              title="계정 설정"
+              image={setting}
+              text="text-black absolute text-2xl left-5 top-5"
+            />
           </div>
-          <div className='border h-170 w-fit font-bold text-5xl px-20 flex justify-center items-center rounded-2xl'>나의 차량</div>
+        </div>
       </div>
-  )
+      <Buttons title="나의 차량" size="large-Tiles" />
+    </div>
+  );
 }

@@ -1,17 +1,25 @@
+"use client";
 
-'use client';
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import Image from "next/image";
+import Link from "next/link";
+import RacingEngineerTipCard from "@/components/RacingEngineerTipCard";
 import {
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from 'react';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import RacingEngineerTipCard from '@/components/RacingEngineerTipCard';
-import { TbArrowBadgeLeftFilled, TbArrowBadgeRightFilled } from 'react-icons/tb';
+  TbArrowBadgeLeftFilled,
+  TbArrowBadgeRightFilled,
+} from "react-icons/tb";
+import Dashboard from "./Dashboard";
+import Navbar from "./Navbar";
+import { useMenuStore } from "@/stores/menuStore";
+import TelemetryHome from "./TelemetryHome";
+import MyGarageHome from "./MyGarageHome";
+import CarListHome from "./CarListHome";
+import LandingPage from "./LandingPage";
+import CarInformation from "./CarInformation";
+import UserInformation from "./UserInformation";
+import { useLoginStore } from "@/stores/loginStore";
+import Header from "./Header";
 
 interface CarItem {
   car_id: string;
@@ -34,10 +42,7 @@ interface RawSpecValue {
 interface RawCarData {
   source_url: string;
   image_url: string | null;
-  specifications: Record<
-    string,
-    Record<string, RawSpecValue>
-  >;
+  specifications: Record<string, Record<string, RawSpecValue>>;
 }
 
 interface TelemetrySummary {
@@ -45,45 +50,45 @@ interface TelemetrySummary {
 }
 
 const subscribeToStorage = (callback: () => void) => {
-  window.addEventListener('storage', callback);
-  window.addEventListener('local-storage-change', callback);
+  window.addEventListener("storage", callback);
+  window.addEventListener("local-storage-change", callback);
 
   return () => {
-    window.removeEventListener('storage', callback);
-    window.removeEventListener('local-storage-change', callback);
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("local-storage-change", callback);
   };
 };
 
 const getLoginSnapshot = () => {
-  if (typeof window === 'undefined') return false;
-  return !!localStorage.getItem('forza_auth_token');
+  if (typeof window === "undefined") return false;
+  return !!localStorage.getItem("forza_auth_token");
 };
 
 const getLoginServerSnapshot = () => false;
 
 const getGarageSnapshot = () => {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem('forza_garage');
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("forza_garage");
 };
 
 const getGarageServerSnapshot = () => null;
 
 // 문자열 정규화
 const normalizeText = (value: string) =>
-  value.toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+  value.toLowerCase().replace(/[^a-z0-9가-힣]/g, "");
 
 // 차량 사양 조회
 const getSpecValue = (
   raw: RawCarData,
   groupNames: string[],
-  fieldNames: string[]
+  fieldNames: string[],
 ): string | number | null => {
   const groups = Object.entries(raw.specifications);
 
   // 우선 지정한 그룹에서 조회
   for (const groupName of groupNames) {
     const matchedGroup = groups.find(
-      ([name]) => name.toLowerCase() === groupName.toLowerCase()
+      ([name]) => name.toLowerCase() === groupName.toLowerCase(),
     );
 
     if (!matchedGroup) continue;
@@ -92,7 +97,7 @@ const getSpecValue = (
 
     for (const fieldName of fieldNames) {
       const matchedField = fields.find(
-        ([name]) => name.toLowerCase() === fieldName.toLowerCase()
+        ([name]) => name.toLowerCase() === fieldName.toLowerCase(),
       );
 
       if (matchedField) {
@@ -105,7 +110,7 @@ const getSpecValue = (
   for (const [, fields] of groups) {
     for (const fieldName of fieldNames) {
       const matchedField = Object.entries(fields).find(
-        ([name]) => name.toLowerCase() === fieldName.toLowerCase()
+        ([name]) => name.toLowerCase() === fieldName.toLowerCase(),
       );
 
       if (matchedField) {
@@ -118,14 +123,11 @@ const getSpecValue = (
 };
 
 // 숫자 변환
-const toNumber = (
-  value: string | number | null,
-  fallback: number
-) => {
-  if (typeof value === 'number') return value;
+const toNumber = (value: string | number | null, fallback: number) => {
+  if (typeof value === "number") return value;
 
-  if (typeof value === 'string') {
-    const parsed = Number(value.replace(/,/g, ''));
+  if (typeof value === "string") {
+    const parsed = Number(value.replace(/,/g, ""));
     if (Number.isFinite(parsed)) return parsed;
   }
 
@@ -134,28 +136,28 @@ const toNumber = (
 
 // DB 차량 이름 생성
 const getDatabaseCarName = (raw: RawCarData) => {
-  const year = getSpecValue(raw, ['Identity'], ['Year']);
-  const make = getSpecValue(raw, ['Identity'], ['Make', 'Manufacturer']);
-  const model = getSpecValue(raw, ['Identity'], ['Model']);
+  const year = getSpecValue(raw, ["Identity"], ["Year"]);
+  const make = getSpecValue(raw, ["Identity"], ["Make", "Manufacturer"]);
+  const model = getSpecValue(raw, ["Identity"], ["Model"]);
 
   const nameParts = [year, make, model].filter(
-    (value) => value !== null && value !== ''
+    (value) => value !== null && value !== "",
   );
 
-  return nameParts.join(' ') || '이름 없는 차량';
+  return nameParts.join(" ") || "이름 없는 차량";
 };
 
 export default function HomeClient() {
   const isLoggedIn = useSyncExternalStore(
     subscribeToStorage,
     getLoginSnapshot,
-    getLoginServerSnapshot
+    getLoginServerSnapshot,
   );
 
   const garageRaw = useSyncExternalStore(
     subscribeToStorage,
     getGarageSnapshot,
-    getGarageServerSnapshot
+    getGarageServerSnapshot,
   );
 
   const garage = useMemo<CarItem[]>(() => {
@@ -164,7 +166,7 @@ export default function HomeClient() {
     try {
       return JSON.parse(garageRaw) as CarItem[];
     } catch (error) {
-      console.error('가라지 데이터 파싱 실패:', error);
+      console.error("가라지 데이터 파싱 실패:", error);
       return [];
     }
   }, [garageRaw, isLoggedIn]);
@@ -176,22 +178,22 @@ export default function HomeClient() {
   useEffect(() => {
     const fetchCars = async () => {
       try {
-        const response = await fetch('/cars.jsonl');
+        const response = await fetch("/cars.jsonl");
 
         if (!response.ok) {
-          throw new Error('차량 DB를 불러오지 못했습니다.');
+          throw new Error("차량 DB를 불러오지 못했습니다.");
         }
 
         const text = await response.text();
 
         const parsedCars = text
-          .split('\n')
-          .filter((line) => line.trim() !== '')
+          .split("\n")
+          .filter((line) => line.trim() !== "")
           .map((line) => JSON.parse(line) as RawCarData);
 
         setCarsDb(parsedCars);
       } catch (error) {
-        console.error('차량 DB 로딩 실패:', error);
+        console.error("차량 DB 로딩 실패:", error);
         setCarsDb([]);
       } finally {
         setIsCarsLoading(false);
@@ -208,28 +210,22 @@ export default function HomeClient() {
       .map((garageCar) => {
         // 1. car_id와 source_url 비교
         let matchedCar = carsDb.find(
-          (raw) => raw.source_url === garageCar.car_id
+          (raw) => raw.source_url === garageCar.car_id,
         );
 
         // 2. 일치하지 않으면 제조사와 차량명으로 비교
         if (!matchedCar) {
           const garageName = normalizeText(garageCar.name);
-          const garageManufacturer = normalizeText(
-            garageCar.manufacturer
-          );
+          const garageManufacturer = normalizeText(garageCar.manufacturer);
 
           matchedCar = carsDb.find((raw) => {
             const manufacturer = getSpecValue(
               raw,
-              ['Identity'],
-              ['Make', 'Manufacturer']
+              ["Identity"],
+              ["Make", "Manufacturer"],
             );
 
-            const model = getSpecValue(
-              raw,
-              ['Identity'],
-              ['Model']
-            );
+            const model = getSpecValue(raw, ["Identity"], ["Model"]);
 
             if (!manufacturer || !model) return false;
 
@@ -238,11 +234,9 @@ export default function HomeClient() {
 
             return (
               dbManufacturer === garageManufacturer &&
-              (
-                dbModel === garageName ||
+              (dbModel === garageName ||
                 garageName.includes(dbModel) ||
-                dbModel.includes(garageName)
-              )
+                dbModel.includes(garageName))
             );
           });
         }
@@ -257,26 +251,26 @@ export default function HomeClient() {
 
         const manufacturer = getSpecValue(
           matchedCar,
-          ['Identity'],
-          ['Make', 'Manufacturer']
+          ["Identity"],
+          ["Make", "Manufacturer"],
         );
 
         const piClass = getSpecValue(
           matchedCar,
-          ['Identity', 'Performance'],
-          ['Class', 'PI Class', 'Performance Class']
+          ["Identity", "Performance"],
+          ["Class", "PI Class", "Performance Class"],
         );
 
         const piRating = getSpecValue(
           matchedCar,
-          ['Identity', 'Performance'],
-          ['PI', 'PI Rating', 'Performance Index']
+          ["Identity", "Performance"],
+          ["PI", "PI Rating", "Performance Index"],
         );
 
         const weight = getSpecValue(
           matchedCar,
-          ['Identity', 'Performance'],
-          ['Weight', 'Weight (kg)', 'Weight (KG)']
+          ["Identity", "Performance"],
+          ["Weight", "Weight (kg)", "Weight (KG)"],
         );
 
         return {
@@ -286,22 +280,16 @@ export default function HomeClient() {
           manufacturer: manufacturer
             ? String(manufacturer)
             : garageCar.manufacturer,
-          pi_class: piClass
-            ? String(piClass)
-            : garageCar.pi_class,
+          pi_class: piClass ? String(piClass) : garageCar.pi_class,
           pi_rating: toNumber(piRating, garageCar.pi_rating),
           weight_kg: toNumber(weight, garageCar.weight_kg),
           image_url: matchedCar.image_url,
         };
       })
       .sort((a, b) => {
-        const dateA = a.added_at
-          ? new Date(a.added_at).getTime()
-          : 0;
+        const dateA = a.added_at ? new Date(a.added_at).getTime() : 0;
 
-        const dateB = b.added_at
-          ? new Date(b.added_at).getTime()
-          : 0;
+        const dateB = b.added_at ? new Date(b.added_at).getTime() : 0;
 
         return dateB - dateA;
       });
@@ -313,78 +301,21 @@ export default function HomeClient() {
     isConnected: false,
   });
 
-  const handleLoginToggle = (status: boolean) => {
-    if (status) {
-      localStorage.setItem('forza_auth_token', 'mock_token_12345');
-    } else {
-      localStorage.removeItem('forza_auth_token');
-    }
+  // 현재 개선안 내부 사용 로직
+  const { currentMenu } = useMenuStore();
+  const { isLogin } = useLoginStore();
 
-    window.dispatchEvent(new Event('local-storage-change'));
-  };
-
-  if (!isLoggedIn) {
-    return (
-      <div className="min-h-screen bg-linear-to-bl from-green-300 to-blue-200 px-30 py-7">
-        <button className='w-full' onClick={() => handleLoginToggle(true)}>로그인</button>
-      </div>
-    );
+  if (!isLogin) {
+    return <LandingPage />;
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-bl from-green-300 to-blue-200 px-30 py-7">
-      {/* 유저 헤더 */}
-      <div className='w-full h-30 flex grid-cols-2 border-b-black border-b-10 mb-1 relative'>
-        {/* 차량 정보 박스 */}
-        <div className='text-black flex justify-center items-center px-10 gap-15'>
-          <div className='border w-50 h-full'>차량 이미지</div>
-          <div className='w-auto h-full justify-center items-center'>
-            <div className='w-20.25 h-auto bg-blue-400 flex px-2 gap-2 text-lg'>
-              <div className='text-white font-bold flex justify-center items-center'>D</div>
-              <div className='bg-black px-2 my-1 w-auto text-white font-bold h-full'>100</div>
-            </div>
-            <div className='font-bold gap-2 flex text-2xl'>
-              <span className='text-[#f7f165]'>1970</span>
-              <span className='text-white'>Citroen</span>
-            </div>
-            <span className='text-white font-bold text-4xl'>2CV</span>
-          </div>
-        </div>
-        {/* 유저 정보 박스 */}
-        <div className='text-black absolute right-0 h-full flex justify-center items-center px-5 gap-5'>
-          <div className='bg-white w-20 h-20 shadow-lg shadow-black/50'>profile image</div>
-          <div className='grid justify-start items-start'>
-            <span className='font-bold text-3xl text-white'>username</span>
-            <button className='w-fit px-5 py-0.5 bg-orange-400/80' onClick={() => handleLoginToggle(false)}>logout</button>
-          </div>
-        </div>
-      </div>
-      {/* 내비 버튼 */}
-      <nav className='w-full h-8 flex relative justify-center'>
-        <button className='w-15 h-full bg-white text-black absolute left-0 flex justify-center items-center'><TbArrowBadgeLeftFilled className='size-6.5' /></button>
-        <div className='bg-gray-500/50 w-full flex justify-center gap-0.5'>
-          <button className='bg-black border-b-lime-200 border-b-5 text-white px-5'>대시보드</button>
-          <button className='bg-white text-black px-5'>차량 목록</button>
-          <button className='bg-white text-black px-5'>나의 개러지</button>
-          <button className='bg-white text-black px-5'>텔레메트리</button>
-        </div>
-        <button className='w-15 h-full bg-white text-black absolute right-0 flex justify-center items-center'><TbArrowBadgeRightFilled className='size-6.5' /></button>
-      </nav>
-      {/* 컨텐츠 박스 */}
-      <div className='h-full my-5 flex gap-2'>
-        <div className='border h-170 w-fit font-bold text-5xl px-20 flex justify-center items-center rounded-2xl'>나의 차량</div>
-          <div className='grid w-full gap-2'>
-            <div className='border rounded-2xl'>나의 차량 라인업</div>
-            <div className='flex w-full gap-2'>
-              <div className='border w-full rounded-2xl'>텔레메트리 연동 현황</div>
-              <div className='w-full gap-2 grid'>
-                <div className='border rounded-2xl'>계정 설정</div>
-                <div className='border rounded-2xl'></div>
-              </div>
-            </div>
-          </div>
-          <div className='border h-170 w-fit font-bold text-5xl px-20 flex justify-center items-center rounded-2xl'>나의 차량</div>
-      </div>
+    <div>
+      {/* <Header /> */}
+      {currentMenu === "대시보드" ? <Dashboard /> : ""}
+      {currentMenu === "차량 목록" ? <CarListHome /> : ""}
+      {currentMenu === "나의 개러지" ? <MyGarageHome /> : ""}
+      {currentMenu === "텔레메트리" ? <TelemetryHome /> : ""}
     </div>
   );
 }

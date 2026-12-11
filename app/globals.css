@@ -20,7 +20,39 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  /* background: var(--background); */
+  /* color: var(--foreground); */
   font-family: Arial, Helvetica, sans-serif;
+}
+
+@layer components {
+  .btn-Landing {
+    @apply w-80 h-13 bg-white text-xl font-bold;
+    @apply border-0 transition-all duration-300 ease-in-out;
+    @apply hover:border-5 hover:border-lime-300;
+    @apply hover:bg-black hover:text-white;
+    @apply hover:rounded-xl hover:scale-105;
+  }
+  .tiles {
+    @apply rounded-2xl;
+    @apply hover:scale-102 hover:shadow-lg;
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  .navButton-deactivate {
+    @apply hover:bg-black hover:border-b-lime-200 hover:border-b-5 hover:text-white hover:cursor-pointer;
+    @apply bg-white text-black px-5;
+  }
+
+  .navButton-activate {
+    @apply bg-black border-b-lime-200 border-b-5 text-white px-5 hover:cursor-pointer;
+  }
+
+  .large-Tiles {
+    @apply h-170 min-w-fit font-bold text-5xl px-10 flex justify-center items-center;
+  }
+
+  .bg {
+    @apply min-h-screen bg-linear-to-bl from-green-300 to-blue-200 px-10 2xl:px-100 py-7 scrollbar-none;
+  }
 }
