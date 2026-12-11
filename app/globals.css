@@ -55,4 +55,15 @@ body {
   .bg {
     @apply min-h-screen bg-linear-to-bl from-green-300 to-blue-200 px-10 2xl:px-100 py-7 scrollbar-none;
   }
+
+  /* global.css */
+}
+@utility bg-halftone-dots {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.65) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.5px);
+  background-size: 12px 12px;
+  background-position:
+    0 0,
+    6px 6px; /* 크기의 절반만큼 이동해 지그재그 배치 */
 }

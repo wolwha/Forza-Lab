@@ -1,5 +1,7 @@
 "use client";
 import { useLoginStore } from "@/stores/loginStore";
+import Image from "next/image";
+import profile from "@/public/기본 프로필 이미지.webp";
 
 export default function UserInformation() {
   const { setIsLogin } = useLoginStore();
@@ -7,8 +9,13 @@ export default function UserInformation() {
   return (
     <>
       <div className="text-black absolute right-0 h-full flex justify-center items-center px-5 gap-5">
-        <div className="bg-white w-20 h-20 shadow-lg shadow-black/50">
-          profile image
+        <div className="w-20 h-20 shadow-lg shadow-black/50">
+          <Image
+            src={profile}
+            sizes="w-auto h-auto"
+            alt="프로필 이미지"
+            loading="eager"
+          />
         </div>
         <div className="grid justify-start items-start">
           <span className="font-bold text-3xl text-white">username</span>

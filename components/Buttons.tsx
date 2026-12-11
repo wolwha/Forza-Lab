@@ -59,6 +59,7 @@ export default function Buttons({
           <Image
             src={image}
             fill
+            sizes="w-auto h-auto"
             className="object-cover z-0"
             alt="버튼 배경"
           />

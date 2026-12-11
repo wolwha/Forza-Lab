@@ -1,7 +1,5 @@
 "use client";
 
-import { useMenuStore } from "@/stores/menuStore";
-import { useState } from "react";
 import {
   TbArrowBadgeLeftFilled,
   TbArrowBadgeRightFilled,
