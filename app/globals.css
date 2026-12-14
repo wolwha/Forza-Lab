@@ -49,7 +49,7 @@ body {
   }
 
   .large-Tiles {
-    @apply h-170 min-w-fit font-bold text-5xl px-10 flex justify-center items-center;
+    @apply min-h-170 min-w-fit font-bold text-5xl px-10 flex justify-center items-center;
   }
 
   .bg {
