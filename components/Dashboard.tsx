@@ -1,6 +1,7 @@
 import Buttons from "./Buttons";
 import telemetry from "@/public/텔레메트리 배경.webp";
 import setting from "@/public/설정 배경.webp";
+import tunning from "@/public/튜닝 버튼 배경.webp";
 
 export default function Dashboard() {
   return (
@@ -8,13 +9,14 @@ export default function Dashboard() {
       <Buttons title="나의 차량" size="large-Tiles" link="/garage" />
       <div className="grid w-full gap-2">
         <Buttons
-          title="나의 차량 라인업"
+          title="최근 차량"
           size="bg-linear-to-bl from-skyblue-600 to-blue-400"
           text="absolute top-10 left-10 text-3xl"
         />
         <div className="flex w-full gap-2">
           <Buttons
             title="최근 튜닝"
+            image={tunning}
             size="w-full"
             text="absolute top-5 left-5 text-2xl"
           />

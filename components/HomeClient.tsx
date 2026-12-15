@@ -2,24 +2,13 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
-import Image from "next/image";
-import Link from "next/link";
-import RacingEngineerTipCard from "@/components/RacingEngineerTipCard";
-import {
-  TbArrowBadgeLeftFilled,
-  TbArrowBadgeRightFilled,
-} from "react-icons/tb";
 import Dashboard from "./Dashboard";
-import Navbar from "./Navbar";
 import { useMenuStore } from "@/stores/menuStore";
 import TelemetryHome from "./TelemetryHome";
 import MyGarageHome from "./MyGarageHome";
 import CarListHome from "./CarListHome";
 import LandingPage from "./LandingPage";
-import CarInformation from "./CarInformation";
-import UserInformation from "./UserInformation";
 import { useLoginStore } from "@/stores/loginStore";
-import Header from "./Header";
 
 interface CarItem {
   car_id: string;
@@ -311,7 +300,6 @@ export default function HomeClient() {
 
   return (
     <div>
-      {/* <Header /> */}
       {currentMenu === "대시보드" ? <Dashboard /> : ""}
       {currentMenu === "차량 목록" ? <CarListHome /> : ""}
       {currentMenu === "나의 개러지" ? <MyGarageHome /> : ""}

@@ -1,17 +1,29 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-interface LoginStore {
+interface LoginState {
   isLogin: boolean;
-  setIsLogin: (isLogin: boolean) => void;
+  hasHydrated: boolean;
+  setIsLogin: (value: boolean) => void;
 }
 
-export const useLoginStore = create<LoginStore>()(
+export const useLoginStore = create<LoginState>()(
   persist(
     (set) => ({
       isLogin: false,
-      setIsLogin: (isLogin) => set({ isLogin }),
+      hasHydrated: false,
+
+      setIsLogin: (value) => set({ isLogin: value }),
     }),
-    { name: "loginStore" },
+    {
+      name: "login_Store",
+      skipHydration: true,
+
+      onRehydrateStorage: () => (state, error) => {
+        if (!error) {
+          useLoginStore.setState({ hasHydrated: true });
+        }
+      },
+    },
   ),
 );
