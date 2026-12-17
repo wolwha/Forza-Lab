@@ -21,7 +21,7 @@ export default function MainClient() {
     <>
       {isLogin ? (
         <main className="min-h-screen bg">
-          <Header />
+          <Header page="Main" />
           <HomeClient />
         </main>
       ) : (

@@ -2,7 +2,11 @@ import CarInformation from "./CarInformation";
 import Navbar from "./Navbar";
 import UserInformation from "./UserInformation";
 
-export default function Header() {
+interface pageProp {
+  page: string;
+}
+
+export default function Header({ page }: pageProp) {
   return (
     <>
       {/* 유저 헤더 */}
@@ -13,7 +17,13 @@ export default function Header() {
         {/* 유저 정보 박스 */}
         <UserInformation />
       </div>
-      <Navbar />
+      {page === "Main" ? (
+        <Navbar />
+      ) : (
+        <div className="bg-white w-fit px-5 py-2 rounded-lg relative">
+          홈으로 이동
+        </div>
+      )}
     </>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import TelemetryGraph from "@/components/Graph";
+import Header from "@/components/Header";
 import { useState, useEffect, useRef } from "react";
 
 // ==========================================
@@ -65,6 +67,14 @@ interface TelemetrySample {
   category: string;
   tuningPurpose: string;
   packet: ForzaTelemetryPacket;
+}
+
+interface TelemetryGraphData {
+  elapsed: number;
+  speed: number;
+  rpm: number;
+  lateralG: number;
+  longitudinalG: number;
 }
 
 interface WheelSessionStats {
@@ -491,7 +501,18 @@ function createSessionReport(
 // ==========================================
 
 export default function TelemetryDashboardPage() {
+  const [graphData, setGraphData] = useState<TelemetryGraphData[]>([]);
+
+  const graphStartTimeRef = useRef<number>(0);
+  const lastGraphUpdateRef = useRef<number>(0);
+  const isGraphStartedRef = useRef<boolean>(false);
+
+  const GRAPH_INTERVAL_MS = 100;
+  const MAX_GRAPH_POINTS = 100;
   const [packet, setPacket] = useState<ForzaTelemetryPacket>(INITIAL_PACKET);
+
+  // 최신 텔레메트리 패킷을 보관
+  const packetRef = useRef<ForzaTelemetryPacket>(INITIAL_PACKET);
 
   const [isConnected, setIsConnected] = useState(false);
 
@@ -548,6 +569,9 @@ export default function TelemetryDashboardPage() {
   // ========================================
 
   const startRecording = () => {
+    graphStartTimeRef.current = Date.now();
+    lastGraphUpdateRef.current = 0;
+    setGraphData([]);
     if (!isConnected) {
       alert("웹소켓 연결 후 기록을 시작해 주세요.");
       return;
@@ -690,7 +714,6 @@ export default function TelemetryDashboardPage() {
             // 1) 튜닝 유형 수신
             // ----------------------------------
 
-            // SESSION_CONFIG 메시지와 일반 패킷 모두 확인
             const config = data.config ?? data.payload ?? data;
 
             const incomingCategory = config.tuningPurpose ?? config.category;
@@ -709,7 +732,6 @@ export default function TelemetryDashboardPage() {
             // 2) 텔레메트리 패킷 추출
             // ----------------------------------
 
-            // 직접 전달하거나 packet / telemetry 안에 담긴 형태 지원
             const telemetry = data.telemetry ?? data.packet ?? data;
 
             if (typeof telemetry !== "object" || telemetry === null) {
@@ -720,7 +742,7 @@ export default function TelemetryDashboardPage() {
             // 3) 텔레메트리 데이터 갱신
             // ----------------------------------
 
-            const previousPacket = packet;
+            const previousPacket = packetRef.current;
 
             const nextPacket: ForzaTelemetryPacket = {
               ...previousPacket,
@@ -730,16 +752,46 @@ export default function TelemetryDashboardPage() {
                 : previousPacket.wheels,
             };
 
-            // 기록 중인 경우에는 세션의 튜닝 유형을 유지
-            if (recordingRef.current && recordingPurposeRef.current) {
-              nextPacket.tuningPurpose = recordingPurposeRef.current;
-              nextPacket.category = recordingPurposeRef.current;
-            }
-
+            // Ref와 State 동기화
+            packetRef.current = nextPacket;
             setPacket(nextPacket);
 
             // ----------------------------------
-            // 4) 충돌 감지
+            // 4) 실시간 그래프 데이터 갱신
+            // ----------------------------------
+
+            const current = Date.now();
+
+            // 최초 텔레메트리 수신 시 그래프 시작
+            if (!isGraphStartedRef.current) {
+              graphStartTimeRef.current = current;
+              lastGraphUpdateRef.current = 0;
+              isGraphStartedRef.current = true;
+            }
+
+            // 100ms 간격으로 그래프 데이터 기록
+            if (current - lastGraphUpdateRef.current >= GRAPH_INTERVAL_MS) {
+              const elapsed = (current - graphStartTimeRef.current) / 1000;
+
+              const graphPoint: TelemetryGraphData = {
+                elapsed: Number(elapsed.toFixed(1)),
+                speed: Number(nextPacket.speed) || 0,
+                rpm: Number(nextPacket.rpm) || 0,
+                lateralG: Number(nextPacket.lateralG) || 0,
+                longitudinalG: Number(nextPacket.longitudinalG) || 0,
+              };
+
+              setGraphData((prev) => {
+                const updated = [...prev, graphPoint];
+
+                return updated.slice(-MAX_GRAPH_POINTS);
+              });
+
+              lastGraphUpdateRef.current = current;
+            }
+
+            // ----------------------------------
+            // 5) 충돌 감지
             // ----------------------------------
 
             const currentCategory = currentCategoryRef.current;
@@ -791,7 +843,7 @@ export default function TelemetryDashboardPage() {
             }
 
             // ----------------------------------
-            // 5) 주행 기록 및 실시간 지표 갱신
+            // 6) 주행 기록 및 실시간 지표 갱신
             // ----------------------------------
 
             if (recordingRef.current && nextPacket.isRaceOn) {
@@ -856,7 +908,6 @@ export default function TelemetryDashboardPage() {
               }
             }
           } catch (error) {
-            // JSON 파싱 또는 실제 데이터 처리 오류
             console.error("[Telemetry] 데이터 처리 실패:", error);
           }
         };
@@ -877,7 +928,6 @@ export default function TelemetryDashboardPage() {
 
         ws.onerror = () => {
           // 연결 실패는 onclose에서 처리
-          // 텔레메트리 프로그램이 실행되지 않은 경우도 정상적인 대기 상태
         };
       } catch {
         if (isUnmounted) return;
@@ -888,7 +938,6 @@ export default function TelemetryDashboardPage() {
         reconnectTimer = setTimeout(connectWebSocket, 3000);
       }
     };
-
     connectWebSocket();
 
     return () => {
@@ -913,13 +962,52 @@ export default function TelemetryDashboardPage() {
 
   return (
     <div className="grid gap-2">
-      <div className="mt-5 flex gap-2">
-        <div className="w-50 h-50 bg-white">텔레메트리 다운로드</div>
-        <div className="h-50 w-[calc(100%-200px)] bg-white">
-          텔레메트리 이동
+      <Header page="telemetry" />
+      <div className="mt-5 flex gap-2"></div>
+      <div className="bg-white w-full h-full rounded-2xl">
+        <h2 className="text-2xl font-bold pl-5 pt-5">실시간 주행 그래프</h2>
+        <TelemetryGraph graphData={graphData} />
+        {/* 실시간 계기판 */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className=" p-4 rounded-xl text-center">
+            <span className="text-xs text-zinc-400">SPEED</span>
+            <p className="text-2xl font-mono font-black mt-1">
+              {Number(packet.speed ?? 0).toFixed(1)}
+              <span className="text-xs text-zinc-500"> km/h</span>
+            </p>
+          </div>
+
+          <div className=" p-4 rounded-xl text-center">
+            <span className="text-xs text-zinc-400">RPM / MAX</span>
+            <p className="text-2xl font-mono font-black text-orange-500 mt-1">
+              {Math.round(packet.rpm ?? 0)}
+              <span className="text-xs text-zinc-500">
+                {" "}
+                / {Math.round(packet.maxRpm ?? 0)}
+              </span>
+            </p>
+          </div>
+
+          <div className=" p-4 rounded-xl text-center">
+            <span className="text-xs text-zinc-400">GEAR</span>
+            <p className="text-2xl font-mono font-black text-emerald-400 mt-1">
+              {packet.gear === 0
+                ? "R"
+                : packet.gear === 10
+                  ? "N"
+                  : `${packet.gear ?? 1}단`}
+            </p>
+          </div>
+
+          <div className=" p-4 rounded-xl text-center">
+            <span className="text-xs text-zinc-400">BOOST</span>
+            <p className="text-2xl font-mono font-black text-cyan-400 mt-1">
+              {Number(packet.boost ?? 0).toFixed(1)}
+              <span className="text-xs text-zinc-500"> kPa</span>
+            </p>
+          </div>
         </div>
       </div>
-      <div className="bg-white w-full h-75">최근 주행 그래프</div>
     </div>
   );
 

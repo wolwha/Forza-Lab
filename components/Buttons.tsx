@@ -62,6 +62,7 @@ export default function Buttons({
             sizes="w-auto h-auto"
             className="object-cover z-0"
             alt="버튼 배경"
+            loading="eager"
           />
         )}
         <div className="z-10 flex h-full items-center justify-center">

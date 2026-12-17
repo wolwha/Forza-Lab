@@ -11,7 +11,7 @@ export default function Navbar() {
     <>
       {/* 내비 버튼 */}
       <nav className="w-full h-8 flex relative justify-center">
-        <button className="w-15 h-full bg-white text-black absolute left-0 flex justify-center items-center">
+        <button className="w-15 h-full bg-white text-black absolute left-0 flex justify-center items-center hover:cursor-pointer">
           <TbArrowBadgeLeftFilled className="size-6.5" />
         </button>
         <div className="bg-gray-500/50 w-full flex justify-center gap-0.5">
@@ -20,7 +20,7 @@ export default function Navbar() {
           <NavButtons menuName="나의 개러지" />
           <NavButtons menuName="텔레메트리" />
         </div>
-        <button className="w-15 h-full bg-white text-black absolute right-0 flex justify-center items-center">
+        <button className="w-15 h-full bg-white text-black absolute right-0 flex justify-center items-center hover:cursor-pointer">
           <TbArrowBadgeRightFilled className="size-6.5" />
         </button>
       </nav>
