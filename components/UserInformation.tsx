@@ -20,7 +20,7 @@ export default function UserInformation() {
         <div className="grid justify-start items-start">
           <span className="font-bold text-3xl text-white">username</span>
           <button
-            className="w-fit px-5 py-0.5 bg-orange-400/80"
+            className="w-fit px-5 py-0.5 bg-orange-400/80 hover:cursor-pointer"
             onClick={() => setIsLogin(false)}
           >
             logout

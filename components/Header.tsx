@@ -17,13 +17,7 @@ export default function Header({ page }: pageProp) {
         {/* 유저 정보 박스 */}
         <UserInformation />
       </div>
-      {page === "Main" ? (
-        <Navbar />
-      ) : (
-        <div className="bg-white w-fit px-5 py-2 rounded-lg relative">
-          홈으로 이동
-        </div>
-      )}
+      {page === "Main" ? <Navbar /> : <></>}
     </>
   );
 }
