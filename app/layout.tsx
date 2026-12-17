@@ -31,9 +31,7 @@ export default function RootLayout({
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} dark scrollbar-none`}
     >
-      <body className="min-h-screen antialiased">
-        {children}
-      </body>
+      <body className="min-h-screen antialiased select-none">{children}</body>
     </html>
   );
 }

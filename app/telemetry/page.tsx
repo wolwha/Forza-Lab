@@ -2,6 +2,7 @@
 
 import TelemetryGraph from "@/components/Graph";
 import Header from "@/components/Header";
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 
 // ==========================================
@@ -964,9 +965,9 @@ export default function TelemetryDashboardPage() {
     <div className="grid gap-2">
       <Header page="telemetry" />
       <div className="mt-5 flex gap-2 relative">
-        <button className="w-fit h-full bg-white py-2 px-3 rounded-2xl hover:cursor-pointer">
+        <Link href={"/"} className="w-fit h-full bg-white py-2 px-3 rounded-2xl hover:cursor-pointer">
           홈으로 이동
-        </button>
+        </Link>
         <button className="absolute w-fit h-full bg-white py-2 px-3 rounded-2xl hover:cursor-pointer right-0">
           기록 결과 확인
         </button>
