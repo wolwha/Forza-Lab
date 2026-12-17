@@ -25,7 +25,7 @@ interface TelemetryGraphProps {
 
 export default function TelemetryGraph({ graphData }: TelemetryGraphProps) {
   return (
-    <div className="w-full h-100 rounded-xl p-5">
+    <div className="w-full h-100 rounded-xl pt-5">
       <ResponsiveContainer width="100%" height="90%">
         <LineChart
           data={graphData}
@@ -33,7 +33,7 @@ export default function TelemetryGraph({ graphData }: TelemetryGraphProps) {
             top: 10,
             right: 0,
             left: 0,
-            bottom: 10,
+            bottom: 0,
           }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#3f3f46" />

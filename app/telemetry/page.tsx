@@ -971,46 +971,58 @@ export default function TelemetryDashboardPage() {
           기록 결과 확인
         </button>
       </div>
-      <div className="bg-white w-full h-full rounded-2xl pb-5">
-        <h2 className="text-2xl font-bold pl-5 pt-5">실시간 주행 그래프</h2>
-        <TelemetryGraph graphData={graphData} />
-        {/* 실시간 계기판 */}
-        <div className="flex gap-4 justify-center">
-          <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
-            <span className="text-xs text-zinc-400">SPEED</span>
-            <p className="text-2xl font-mono font-black mt-1">
-              {Number(packet.speed ?? 0).toFixed(1)}
-              <span className="text-xs text-zinc-500"> km/h</span>
-            </p>
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-3 relative">
+          <div className="h-full w-full bg-white rounded-2xl p-3">
+            텔레메트리 연결 현황
           </div>
-
-          <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
-            <span className="text-xs text-zinc-400">RPM / MAX</span>
-            <p className="text-2xl font-mono font-black text-orange-500 mt-1">
-              {Math.round(packet.rpm ?? 0)}
-              <span className="text-xs text-zinc-500">
-                / {Math.round(packet.maxRpm ?? 0)}
-              </span>
-            </p>
+          <div className="h-fit w-full bg-white rounded-2xl p-3">
+            <h2>기록 설정</h2>
+            <span>모드</span>
+            <br />
+            <span>선택한 차량</span>
           </div>
+        </div>
+        <div className="bg-white w-full h-full rounded-2xl pb-5">
+          <h2 className="text-2xl font-bold pl-5 pt-5">실시간 주행 그래프</h2>
+          <TelemetryGraph graphData={graphData} />
+          {/* 실시간 계기판 */}
+          <div className="flex gap-4 justify-center">
+            <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
+              <span className="text-xs text-zinc-400">SPEED</span>
+              <p className="text-2xl font-mono font-black mt-1">
+                {Number(packet.speed ?? 0).toFixed(1)}
+                <span className="text-xs text-zinc-500"> km/h</span>
+              </p>
+            </div>
+            <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
+              <span className="text-xs text-zinc-400">RPM / MAX</span>
+              <p className="text-2xl font-mono font-black text-orange-500 mt-1">
+                {Math.round(packet.rpm ?? 0)}
+                <span className="text-xs text-zinc-500">
+                  / {Math.round(packet.maxRpm ?? 0)}
+                </span>
+              </p>
+            </div>
 
-          <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
-            <span className="text-xs text-zinc-400">GEAR</span>
-            <p className="text-2xl font-mono font-black text-emerald-400 mt-1">
-              {packet.gear === 0
-                ? "R"
-                : packet.gear === 10
-                  ? "N"
-                  : `${packet.gear ?? 1}단`}
-            </p>
-          </div>
+            <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
+              <span className="text-xs text-zinc-400">GEAR</span>
+              <p className="text-2xl font-mono font-black text-emerald-400 mt-1">
+                {packet.gear === 0
+                  ? "R"
+                  : packet.gear === 10
+                    ? "N"
+                    : `${packet.gear ?? 1}단`}
+              </p>
+            </div>
 
-          <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
-            <span className="text-xs text-zinc-400">BOOST</span>
-            <p className="text-2xl font-mono font-black text-cyan-400 mt-1">
-              {Number(packet.boost ?? 0).toFixed(1)}
-              <span className="text-xs text-zinc-500"> kPa</span>
-            </p>
+            <div className="p-4 rounded-xl text-center bg-gray-100 min-w-30">
+              <span className="text-xs text-zinc-400">BOOST</span>
+              <p className="text-2xl font-mono font-black text-cyan-400 mt-1">
+                {Number(packet.boost ?? 0).toFixed(1)}
+                <span className="text-xs text-zinc-500"> kPa</span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
