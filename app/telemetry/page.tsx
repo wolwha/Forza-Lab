@@ -965,12 +965,18 @@ export default function TelemetryDashboardPage() {
     <div className="grid gap-2">
       <Header page="telemetry" />
       <div className="mt-5 flex gap-2 relative">
-        <Link href={"/"} className="w-fit h-full bg-white py-2 px-3 rounded-2xl hover:cursor-pointer">
+        <Link
+          href={"/"}
+          className="w-fit h-full bg-white py-2 px-3 rounded-2xl hover:cursor-pointer"
+        >
           홈으로 이동
         </Link>
-        <button className="absolute w-fit h-full bg-white py-2 px-3 rounded-2xl hover:cursor-pointer right-0">
+        <Link
+          href={"/telemetry/record"}
+          className="absolute w-fit h-full bg-white py-2 px-3 rounded-2xl hover:cursor-pointer right-0"
+        >
           기록 결과 확인
-        </button>
+        </Link>
       </div>
       <div className="flex flex-col gap-3">
         <div className="flex gap-3 relative">
