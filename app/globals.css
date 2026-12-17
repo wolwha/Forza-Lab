@@ -56,6 +56,12 @@ body {
     @apply min-h-screen bg-linear-to-bl from-green-300 to-blue-200 px-10 2xl:px-100 py-7 scrollbar-none;
   }
 
+  .recharts-wrapper:focus,
+  .recharts-surface:focus,
+  .recharts-layer:focus {
+    outline: none;
+  }
+
   /* global.css */
 }
 @utility bg-halftone-dots {
