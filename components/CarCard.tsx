@@ -8,6 +8,10 @@ export default function CarCard() {
         <div className="border h-5 w-20 absolute left-[50%] top-7 transform translate-[-50%]">
           차량명
         </div>
+        <div className="absolute right-5 top-3 flex gap-5">
+          <div>추</div>
+          <div>즐</div>
+        </div>
         <div className="border h-20 w-20 absolute left-[50%] top-[50%] transform translate-[-50%]">
           차량 이미지
         </div>

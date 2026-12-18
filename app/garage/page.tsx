@@ -226,7 +226,7 @@ export default function GaragePage() {
     <div>
       <Header page="garage" />
       <Navbar />
-      <div>
+      <div className="mt-3">
         <CarCard />
       </div>
     </div>
