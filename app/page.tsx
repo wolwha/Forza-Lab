@@ -1,5 +1,5 @@
-import HomeClient from '@/components/HomeClient';
+import MainClient from "@/components/MainClient";
 
 export default function Home() {
-  return <HomeClient />;
+  return <MainClient />;
 }
