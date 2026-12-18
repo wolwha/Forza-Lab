@@ -37,7 +37,7 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-      <Buttons title="나의 차량" size="large-Tiles" />
+      <Buttons title="즐겨찾기" size="large-Tiles" />
     </div>
   );
 }
