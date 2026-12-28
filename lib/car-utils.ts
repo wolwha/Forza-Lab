@@ -6,6 +6,7 @@ export interface RawSpecValue {
 export interface RawCarData {
   source_url: string;
   image_url: string | null;
+  manufacturer_logo_url?: string | null;
   specifications: Record<
     string,
     Record<string, RawSpecValue>

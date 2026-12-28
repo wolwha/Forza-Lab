@@ -9,7 +9,11 @@ from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 from pathlib import Path
 
-from parser import parse_car_detail, parse_upgrade_shop
+from parser import (
+    parse_car_detail,
+    parse_car_list_logos,
+    parse_upgrade_shop,
+)
 
 
 # =====================================
@@ -96,7 +100,7 @@ def get_soup(session, url):
 
 
 # =====================================
-# 차량 URL 수집
+# 차량 URL 및 로고 매핑 수집
 # =====================================
 
 def inspect_car_list(session):
@@ -146,6 +150,53 @@ def inspect_car_list(session):
     )
 
     return sorted(links)
+
+
+def fetch_car_list_and_logos(session):
+    """차량 목록 페이지 1회 요청으로 URL 목록과 제조사 로고 매핑을 함께 추출"""
+
+    response = session.get(
+        CAR_LIST_URL,
+        timeout=REQUEST_TIMEOUT
+    )
+
+    response.raise_for_status()
+
+    html = response.text
+    soup = BeautifulSoup(html, "lxml")
+
+    links = set()
+
+    for a in soup.select("a[href]"):
+        href = urljoin(BASE_URL, a["href"])
+        parsed = urlparse(href)
+
+        if parsed.netloc not in {
+            "forzagarage.com",
+            "www.forzagarage.com"
+        }:
+            continue
+
+        path = parsed.path.rstrip("/")
+
+        if not path.startswith("/cars/"):
+            continue
+
+        slug = path.removeprefix("/cars/")
+
+        if not slug or "/" in slug:
+            continue
+
+        links.add(f"{BASE_URL}{path}/")
+
+    logo_map = parse_car_list_logos(html, BASE_URL)
+
+    print(
+        f"\n발견한 차량 상세 URL: {len(links)}개 "
+        f"(제조사 로고 매핑: {len(logo_map)}개)"
+    )
+
+    return sorted(links), logo_map
 
 
 # =====================================
@@ -436,28 +487,43 @@ def collect_car_upgrades(session, robots, car_url):
 # 차량 상세 데이터 수집
 # =====================================
 
-def collect_car_details(session, robots, urls):
+def collect_car_details(session, robots, urls, logo_map=None, force_all=False):
     """차량 상세 페이지 및 업그레이드 데이터 수집"""
 
-    existing_urls = load_existing_urls()
+    logo_map = logo_map or {}
 
-    # 이전 실패 목록 불러오기
-    previous_failures = load_failed_urls()
+    if force_all:
+        # 기존 파일을 안전하게 백업하고 처음부터 새로 수집
+        if CAR_DATA_FILE.exists():
+            backup_file = CAR_DATA_FILE.with_name(
+                CAR_DATA_FILE.name + ".bak"
+            )
+            CAR_DATA_FILE.replace(backup_file)
+            print(f"기존 데이터 백업 완료: {backup_file}")
 
-    failed_map = {
-        item["url"]: item
-        for item in previous_failures
-    }
+        existing_urls = set()
+        failed_map = {}
+        targets = list(urls)
+    else:
+        existing_urls = load_existing_urls()
 
-    # 이미 저장된 URL은 실패 목록에서도 제거
-    for url in existing_urls:
-        failed_map.pop(url, None)
+        # 이전 실패 목록 불러오기
+        previous_failures = load_failed_urls()
 
-    # 기존 성공 데이터 제외
-    targets = [
-        url for url in urls
-        if url not in existing_urls
-    ]
+        failed_map = {
+            item["url"]: item
+            for item in previous_failures
+        }
+
+        # 이미 저장된 URL은 실패 목록에서도 제거
+        for url in existing_urls:
+            failed_map.pop(url, None)
+
+        # 기존 성공 데이터 제외
+        targets = [
+            url for url in urls
+            if url not in existing_urls
+        ]
 
     total = len(targets)
 
@@ -516,6 +582,10 @@ def collect_car_details(session, robots, urls):
                 response.text,
                 url
             )
+
+            # 상세 페이지에 로고가 없으면 목록 페이지 로고 매핑으로 보완
+            if not car_data.get("manufacturer_logo_url"):
+                car_data["manufacturer_logo_url"] = logo_map.get(url)
 
             # 제원 데이터 검증
             if not car_data.get("specifications"):
@@ -674,6 +744,44 @@ def refresh_existing_upgrades(session, robots):
 
 
 # =====================================
+# 기존 차량 제조사 로고만 갱신
+# =====================================
+
+def refresh_existing_logos(session):
+    """목록 페이지를 1회 요청해 기존 cars.jsonl에 manufacturer_logo_url 반영"""
+
+    cars = load_existing_car_data()
+
+    if not cars:
+        print("갱신할 차량 데이터가 없습니다.")
+        return
+
+    _, logo_map = fetch_car_list_and_logos(session)
+
+    updated_count = 0
+    missing_count = 0
+
+    for car_data in cars:
+        car_url = car_data.get("source_url")
+        logo_url = logo_map.get(car_url) if car_url else None
+
+        if logo_url:
+            car_data["manufacturer_logo_url"] = logo_url
+            updated_count += 1
+        else:
+            car_data.setdefault("manufacturer_logo_url", None)
+            missing_count += 1
+
+    rewrite_car_data(cars)
+
+    print("\n========== 제조사 로고 갱신 결과 ==========")
+    print(f"전체 차량: {len(cars)}개")
+    print(f"로고 반영: {updated_count}개")
+    print(f"로고 누락: {missing_count}개")
+    print(f"차량 데이터: {CAR_DATA_FILE}")
+
+
+# =====================================
 # 메인 실행
 # =====================================
 
@@ -695,13 +803,31 @@ def main():
         help="기존 차량 데이터의 업그레이드 옵션만 다시 수집"
     )
 
+    arg_parser.add_argument(
+        "--refresh-logos",
+        action="store_true",
+        help="목록 페이지 1회 요청으로 기존 데이터의 제조사 로고만 갱신"
+    )
+
+    arg_parser.add_argument(
+        "--force-all",
+        action="store_true",
+        help="기존 cars.jsonl을 백업한 뒤 전체 차량 데이터를 처음부터 재수집"
+    )
+
     args = arg_parser.parse_args()
 
-    if args.retry_failed and args.refresh_upgrades:
+    selected_modes = sum([
+        bool(args.retry_failed),
+        bool(args.refresh_upgrades),
+        bool(args.refresh_logos),
+        bool(args.force_all),
+    ])
 
+    if selected_modes > 1:
         arg_parser.error(
-            "--retry-failed와 --refresh-upgrades는 "
-            "동시에 사용할 수 없습니다."
+            "--retry-failed, --refresh-upgrades, --refresh-logos, "
+            "--force-all 옵션은 동시에 사용할 수 없습니다."
         )
 
     OUTPUT_DIR.mkdir(
@@ -715,6 +841,11 @@ def main():
 
         # robots.txt 확인
         robots = check_robots(session)
+
+        # 기존 차량 제조사 로고 갱신
+        if args.refresh_logos:
+            refresh_existing_logos(session)
+            return
 
         # 기존 차량 업그레이드 옵션 갱신
         if args.refresh_upgrades:
@@ -746,10 +877,12 @@ def main():
 
                 return
 
+            logo_map = {}
+
         else:
 
-            # 전체 차량 URL 수집
-            car_urls = inspect_car_list(session)
+            # 전체 차량 URL 및 제조사 로고 매핑 수집
+            car_urls, logo_map = fetch_car_list_and_logos(session)
 
             if not car_urls:
 
@@ -761,7 +894,9 @@ def main():
         collect_car_details(
             session,
             robots,
-            car_urls
+            car_urls,
+            logo_map=logo_map,
+            force_all=args.force_all
         )
 
     finally:

@@ -1,8 +1,9 @@
 {
   "source_url": "https://forzagarage.com/cars/abarth-595-esseesse-1968/",
   "image_url": "https://pub-b1b0dda9cb0644008ffedffa8be50cbf.r2.dev/heros/FIA_595SS_68.webp",
+  "manufacturer_logo_url": "https://pub-b1b0dda9cb0644008ffedffa8be50cbf.r2.dev/logos/ABA.webp",
   "specifications": {
-    "Identity 11": {
+    "Identity": {
       "Year": {
         "value": 1968,
         "raw": "1968"
@@ -48,7 +49,7 @@
         "raw": "Europe"
       }
     },
-    "Classification & availability 15": {
+    "Classification & availability": {
       "Rarity score (0-10)": {
         "value": 0,
         "raw": "0"
@@ -110,7 +111,7 @@
         "raw": "No"
       }
     },
-    "Engine & drivetrain 12": {
+    "Engine & drivetrain": {
       "Engine config": {
         "value": "Inline Engine",
         "raw": "Inline Engine"
@@ -160,7 +161,7 @@
         "raw": "523.599"
       }
     },
-    "Performance - manufacturer spec 3": {
+    "Performance - manufacturer spec": {
       "0-60 mph": {
         "value": "28.25 s",
         "raw": "28.25 s"
@@ -174,7 +175,7 @@
         "raw": "70 mph"
       }
     },
-    "Performance - in-game sim 7": {
+    "Performance - in-game sim": {
       "0-60 mph (sim)": {
         "value": "20.6 s",
         "raw": "20.6 s"
@@ -204,7 +205,7 @@
         "raw": "0.736 g"
       }
     },
-    "Catalog ratings (0-10) 8": {
+    "Catalog ratings (0-10)": {
       "Speed": {
         "value": 2.58,
         "raw": "2.58"
@@ -238,7 +239,7 @@
         "raw": "0.55"
       }
     },
-    "Weight, balance & traction 7": {
+    "Weight, balance & traction": {
       "Curb weight": {
         "value": "570 kg",
         "raw": "570 kg"
@@ -268,7 +269,7 @@
         "raw": "0.893"
       }
     },
-    "Tires & wheels 8": {
+    "Tires & wheels": {
       "Stock tire compound": {
         "value": "Road",
         "raw": "Road"
@@ -302,7 +303,7 @@
         "raw": "0 deg"
       }
     },
-    "Aero 11": {
+    "Aero": {
       "Downforce front": {
         "value": -8.89,
         "raw": "-8.89"
@@ -348,7 +349,7 @@
         "raw": "1"
       }
     },
-    "Physics (advanced) 55": {
+    "Physics (advanced)": {
       "CarClassModifier": {
         "value": 0,
         "raw": "0"

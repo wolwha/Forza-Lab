@@ -1,9 +1,23 @@
 "use client";
 
-import CarCard from "@/components/CarCard";
+import CarCard, { type CarSpecItem } from "@/components/CarCard";
+import CarCardSkeleton from "@/components/CarCardSkeleton";
 import Header from "@/components/Header";
 import Navbar from "@/components/Navbar";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  findSpecGroup,
+  getCarName,
+  getSpecValue,
+  type RawCarData,
+} from "@/lib/car-utils";
+import { removeCarFromGarage } from "@/lib/grage";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 export interface Car {
   car_id: string;
@@ -56,6 +70,8 @@ const INITIAL_GARAGE: Car[] = [
 const INITIAL_GARAGE_JSON = JSON.stringify(INITIAL_GARAGE);
 
 const GARAGE_STORAGE_KEY = "forza_garage";
+const BOOKMARKS_STORAGE_KEY = "forza_bookmarks";
+const INITIAL_BOOKMARKS_JSON = "[]";
 
 // localStorage 변경 구독
 const subscribeToGarage = (callback: () => void) => {
@@ -76,9 +92,21 @@ const getGarageSnapshot = () => {
 // 서버 및 hydration 최초 렌더링 데이터
 const getGarageServerSnapshot = () => INITIAL_GARAGE_JSON;
 
+const getBookmarksSnapshot = () => {
+  return localStorage.getItem(BOOKMARKS_STORAGE_KEY) ?? INITIAL_BOOKMARKS_JSON;
+};
+
+const getBookmarksServerSnapshot = () => INITIAL_BOOKMARKS_JSON;
+
 // 가라지 데이터 저장 및 같은 탭의 다른 컴포넌트에 알림
 const saveGarage = (garage: Car[]) => {
   localStorage.setItem(GARAGE_STORAGE_KEY, JSON.stringify(garage));
+  window.dispatchEvent(new Event("local-storage-change"));
+};
+
+// 북마크 더미 데이터 저장 및 같은 탭의 다른 컴포넌트에 알림
+const saveBookmarks = (bookmarks: string[]) => {
+  localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bookmarks));
   window.dispatchEvent(new Event("local-storage-change"));
 };
 
@@ -147,6 +175,11 @@ export default function GaragePage() {
     getGarageSnapshot,
     getGarageServerSnapshot,
   );
+  const bookmarksRaw = useSyncExternalStore(
+    subscribeToGarage,
+    getBookmarksSnapshot,
+    getBookmarksServerSnapshot,
+  );
 
   // 문자열 데이터를 Car 배열로 변환
   // 렌더링 과정에서는 Date.now()를 호출하지 않음
@@ -158,6 +191,16 @@ export default function GaragePage() {
       return INITIAL_GARAGE;
     }
   }, [garageRaw]);
+
+  const bookmarkedIds = useMemo<Set<string>>(() => {
+    try {
+      const parsed = JSON.parse(bookmarksRaw);
+      return new Set(Array.isArray(parsed) ? (parsed as string[]) : []);
+    } catch (error) {
+      console.error("북마크 데이터 파싱 실패:", error);
+      return new Set();
+    }
+  }, [bookmarksRaw]);
 
   // 기존 데이터에 등록 시각이 없으면 브라우저에서 보완
   useEffect(() => {
@@ -179,6 +222,153 @@ export default function GaragePage() {
 
   const [tab, setTab] = useState<"all" | "favorite" | "tuned">("all");
   const [search, setSearch] = useState("");
+  const [rawCars, setRawCars] = useState<RawCarData[]>([]);
+  const [isCarsLoading, setIsCarsLoading] = useState(true);
+  const [activeManufacturer, setActiveManufacturer] = useState("");
+  const firstCarRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const isProgrammaticScrollRef = useRef(false);
+  const scrollLockTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadCars = async () => {
+      try {
+        const response = await fetch("/cars.jsonl");
+        if (!response.ok) return;
+
+        const text = await response.text();
+        const parsedCars = text
+          .split(/\r?\n/)
+          .filter((line) => line.trim() !== "")
+          .map((line) => JSON.parse(line) as RawCarData);
+
+        if (!isCancelled) {
+          setRawCars(parsedCars);
+        }
+      } catch (error) {
+        console.error("차량 데이터 로딩 실패:", error);
+      } finally {
+        if (!isCancelled) {
+          setIsCarsLoading(false);
+        }
+      }
+    };
+
+    loadCars();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  const allCars = useMemo(() => {
+    return rawCars.map((rawCar) => {
+      const identity = findSpecGroup(rawCar.specifications, "Identity");
+      const ratings = findSpecGroup(rawCar.specifications, "Catalog ratings");
+      const weightGroup = findSpecGroup(rawCar.specifications, "Weight");
+      const weightRaw = getSpecValue(weightGroup, "Curb weight");
+
+      const specs: CarSpecItem[] = [
+        { label: "SPD", value: getSpecValue(ratings, "Speed") },
+        { label: "HND", value: getSpecValue(ratings, "Handling") },
+        { label: "ACC", value: getSpecValue(ratings, "Acceleration") },
+        { label: "BRK", value: getSpecValue(ratings, "Braking") },
+        { label: "LCH", value: getSpecValue(ratings, "Launch") },
+        { label: "OFF", value: getSpecValue(ratings, "Offroad") },
+      ];
+
+      return {
+        car_id: rawCar.source_url,
+        manufacturer: getSpecValue(identity, "Make"),
+        manufacturerLogoUrl: rawCar.manufacturer_logo_url ?? null,
+        name: getCarName(rawCar),
+        imageUrl: rawCar.image_url,
+        carClass: getSpecValue(identity, "Class"),
+        piRating: Number(getSpecValue(identity, "Performance index")) || 0,
+        weightKg:
+          Number(weightRaw.replace(/,/g, "").replace(/[^\d.]/g, "")) || 0,
+        specs,
+      };
+    });
+  }, [rawCars]);
+
+  const { manufacturers, firstCarIdByManufacturer } = useMemo(() => {
+    const list: { id: string; name: string }[] = [];
+    const firstIdMap = new Map<string, string>();
+
+    for (const car of allCars) {
+      const make = car.manufacturer.trim();
+      if (!make || firstIdMap.has(make)) continue;
+      firstIdMap.set(make, car.car_id);
+      list.push({ id: make, name: make });
+    }
+
+    return { manufacturers: list, firstCarIdByManufacturer: firstIdMap };
+  }, [allCars]);
+
+  const handleSelectManufacturer = (make: string) => {
+    setActiveManufacturer(make);
+    isProgrammaticScrollRef.current = true;
+    if (scrollLockTimerRef.current !== null) {
+      window.clearTimeout(scrollLockTimerRef.current);
+    }
+    scrollLockTimerRef.current = window.setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+      scrollLockTimerRef.current = null;
+    }, 700);
+
+    const target = firstCarRefs.current.get(make);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  useEffect(() => {
+    if (manufacturers.length === 0) return;
+
+    let rafId: number | null = null;
+    const offset = 96;
+
+    const updateActiveFromScroll = () => {
+      rafId = null;
+      if (isProgrammaticScrollRef.current) return;
+
+      let current = manufacturers[0].name;
+      for (const { name } of manufacturers) {
+        const el = firstCarRefs.current.get(name);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = name;
+        } else {
+          break;
+        }
+      }
+
+      setActiveManufacturer((prev) => (prev === current ? prev : current));
+    };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    updateActiveFromScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      if (scrollLockTimerRef.current !== null) {
+        window.clearTimeout(scrollLockTimerRef.current);
+        scrollLockTimerRef.current = null;
+      }
+    };
+  }, [manufacturers]);
+
+  const garageById = useMemo(() => {
+    return new Map(garage.map((car) => [car.car_id, car]));
+  }, [garage]);
 
   // 즐겨찾기 변경
   const toggleFavorite = (id: string) => {
@@ -222,12 +412,112 @@ export default function GaragePage() {
         car.manufacturer.toLowerCase().includes(search.toLowerCase()),
     );
 
+  const handleToggleAdd = (car: (typeof allCars)[number]) => {
+    if (garageById.has(car.car_id)) {
+      removeCarFromGarage(car.car_id);
+      return;
+    }
+
+    addCarToGarage({
+      car_id: car.car_id,
+      name: car.name,
+      manufacturer: car.manufacturer,
+      pi_class: car.carClass,
+      pi_rating: car.piRating,
+      weight_kg: car.weightKg,
+      favorite: bookmarkedIds.has(car.car_id),
+      is_tuned: false,
+    });
+  };
+
+  const handleToggleFavorite = (car: (typeof allCars)[number]) => {
+    const nextBookmarks = new Set(bookmarkedIds);
+    const isCurrentlyBookmarked =
+      nextBookmarks.has(car.car_id) ||
+      Boolean(garageById.get(car.car_id)?.favorite);
+
+    if (isCurrentlyBookmarked) {
+      nextBookmarks.delete(car.car_id);
+    } else {
+      nextBookmarks.add(car.car_id);
+    }
+    saveBookmarks(Array.from(nextBookmarks));
+
+    if (garageById.has(car.car_id)) {
+      const updated = garage.map((item) =>
+        item.car_id === car.car_id
+          ? { ...item, favorite: !isCurrentlyBookmarked }
+          : item,
+      );
+      saveGarage(updated);
+    }
+  };
+
   return (
     <div>
       <Header page="garage" />
-      <Navbar />
+      <div className="sticky top-0 z-20">
+        <Navbar
+          items={manufacturers}
+          activeItem={activeManufacturer || manufacturers[0]?.name}
+          onSelect={handleSelectManufacturer}
+        />
+      </div>
       <div className="mt-3">
-        <CarCard />
+        {isCarsLoading ? (
+          <div className="grid grid-cols-[repeat(auto-fill,400px)] justify-center gap-[15px]">
+            {Array.from({ length: 12 }).map((_, index) => (
+              <CarCardSkeleton key={index} />
+            ))}
+          </div>
+        ) : allCars.length > 0 ? (
+          <div className="grid grid-cols-[repeat(auto-fill,400px)] justify-center gap-[15px]">
+            {allCars.map((car, index) => {
+              const garageCar = garageById.get(car.car_id);
+              const make = car.manufacturer.trim();
+              const isFirstOfManufacturer =
+                firstCarIdByManufacturer.get(make) === car.car_id;
+
+              return (
+                <div
+                  key={car.car_id}
+                  ref={
+                    isFirstOfManufacturer
+                      ? (el) => {
+                          if (el) {
+                            firstCarRefs.current.set(make, el);
+                          } else {
+                            firstCarRefs.current.delete(make);
+                          }
+                        }
+                      : undefined
+                  }
+                  className="scroll-mt-12"
+                >
+                  <CarCard
+                    manufacturer={car.manufacturer}
+                    manufacturerLogoUrl={car.manufacturerLogoUrl}
+                    name={car.name}
+                    imageUrl={car.imageUrl}
+                    specs={car.specs}
+                    carClass={car.carClass}
+                    piRating={car.piRating}
+                    isAdded={Boolean(garageCar)}
+                    isFavorite={
+                      bookmarkedIds.has(car.car_id) ||
+                      Boolean(garageCar?.favorite)
+                    }
+                    eager={index < 8}
+                    onAddClick={() => handleToggleAdd(car)}
+                    onFavoriteClick={() => handleToggleFavorite(car)}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="py-10 text-center text-sm">표시할 차량 데이터가 없습니다.</p>
+        )}
       </div>
     </div>
   );

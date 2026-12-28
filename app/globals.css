@@ -73,3 +73,18 @@ body {
     0 0,
     6px 6px; /* 크기의 절반만큼 이동해 지그재그 배치 */
 }
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@utility skeleton-shimmer {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f5f5f5 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}

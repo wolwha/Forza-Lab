@@ -1,4 +1,4 @@
-
+import json
 import re
 from urllib.parse import urljoin
 
@@ -28,6 +28,19 @@ def parse_number(value):
         pass
 
     return value
+
+
+# ==================================================
+# 텍스트 정규화
+# ==================================================
+
+def normalize_text(value):
+
+    return re.sub(
+        r"\s+",
+        " ",
+        value
+    ).strip()
 
 
 # ==================================================
@@ -90,6 +103,22 @@ def parse_car_detail(html, url):
 
         specs[group_name] = group_data
 
+    # 제조사 로고 이미지 추출 (현재 차량 헤더 배지 우선, 추천 카드 제외)
+    manufacturer_logo_url = None
+
+    logo_img = soup.select_one(
+        "a.ch-badge img[src*='/logos/'], .ch-lead a.ch-badge img"
+    )
+
+    if not logo_img:
+        for img in soup.select("img[src*='/logos/']"):
+            if "cc-logo-bar" not in (img.get("class") or []):
+                logo_img = img
+                break
+
+    if logo_img and logo_img.get("src"):
+        manufacturer_logo_url = urljoin(url, logo_img.get("src"))
+
     # 차량 이미지 추출
     image_url = None
 
@@ -115,296 +144,215 @@ def parse_car_detail(html, url):
     return {
         "source_url": url,
         "image_url": image_url,
+        "manufacturer_logo_url": manufacturer_logo_url,
         "specifications": specs
     }
 
 
 # ==================================================
-# 업그레이드 분류 및 부품 슬롯
+# 차량 목록 페이지 제조사 로고 매핑 파싱
 # ==================================================
 
-UPGRADE_CATEGORIES = {
+def parse_car_list_logos(html, base_url=BASE_URL):
+    """차량 목록 HTML에서 {차량 상세 URL: 제조사 로고 URL} 매핑 추출"""
 
-    "Engine": [
-        "Intake",
-        "Intake Manifold / Throttle Body",
-        "Fuel System",
-        "Ignition",
-        "Exhaust",
-        "Camshaft",
-        "Valves",
-        "Displacement",
-        "Pistons / Compression",
-        "Single Turbo",
-        "Centrifugal Supercharger",
-        "Positive Displacement Supercharger",
-        "Intercooler",
-        "Oil / Cooling",
-        "Restrictor Plate",
-        "Flywheel",
-    ],
+    soup = BeautifulSoup(html, "lxml")
+    logo_map = {}
 
-    "Platform and Handling": [
-        "Brakes",
-        "Spring and Dampers",
-        "Front Anti-roll Bars",
-        "Rear Anti-roll Bars",
-        "Chassis Reinforcement / Roll Cage",
-        "Weight Reduction",
-    ],
+    for a in soup.select("a[href]"):
+        href = urljoin(base_url, a["href"])
 
-    "Drivetrain": [
-        "Clutch",
-        "Transmission",
-        "Driveline",
-        "Differential",
-    ],
+        if "/cars/" not in href:
+            continue
 
-    "Tires and Rims": [
-        "Tire Compound",
-        "Front Tire Width",
-        "Rear Tire Width",
-        "Front Rim Size",
-        "Rear Rim Size",
-        "Front Track Width",
-        "Rear Track Width",
-        "Front Tire Profile Size",
-        "Rear Tire Profile Size",
-    ],
+        path = href.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+        prefix = f"{base_url.rstrip('/')}/cars/"
 
-    "Aero and Appearance": [
-        "Front Bumper",
-        "Rear Wing",
-        "Rear Bumper",
-        "Side Skirts",
-        "Hood",
-    ],
+        if not path.startswith(prefix.rstrip("/") + "/"):
+            continue
 
-    "Body Kits and Conversions": [
-        "Engine Swap",
-        "Drivetrain Swap",
-        "Body Kit",
-    ],
+        slug = path.removeprefix(prefix)
+        if not slug or "/" in slug:
+            continue
+
+        logo_img = a.select_one("img.cc-logo-bar, img[src*='/logos/']")
+        if not logo_img or not logo_img.get("src"):
+            continue
+
+        normalized_url = f"{path}/"
+        logo_map.setdefault(
+            normalized_url,
+            urljoin(base_url, logo_img.get("src"))
+        )
+
+    return logo_map
+
+
+# ==================================================
+# Garage build-data JSON 파싱 상수
+# ==================================================
+
+# 사이트 JS 번들(garage.astro)과 동일한 표준 카테고리명 매핑
+AREA_LABELS = {
+    "engine": "Engine",
+    "platform-handling": "Platform and Handling",
+    "drivetrain": "Drivetrain",
+    "tires-rims": "Tires and Rims",
+    "aero-appearance": "Aero and Appearance",
+    "body-kits-conversions": "Body Kits and Conversions",
 }
 
-
-# 페이지에 표시되는 부품 이름이
-# 슬롯 이름과 다른 경우를 위한 별칭
-SLOT_ALIASES = {
-    "Engine Swap": [
-        "Engine Swap",
-        "Powertrain Swap",
-    ],
-
-    "Drivetrain Swap": [
-        "Drivetrain Swap",
-        "Drivetrain",
-    ],
-
-    "Body Kit": [
-        "Body Kit",
-        "Body",
-    ],
-}
-
-
-# ==================================================
-# 텍스트 정규화
-# ==================================================
-
-def normalize_text(value):
-
-    return re.sub(
-        r"\s+",
-        " ",
-        value
-    ).strip()
-
-
-# ==================================================
-# 업그레이드 옵션 텍스트 파싱
-# ==================================================
-
-OPTION_PATTERN = re.compile(
-    r"^Installed\s+(.+?)\s+"
-    r"(Stock|\d[\d,]*(?:\s*CR)?)$",
-    re.IGNORECASE
+# 페이지 JS 렌더링 시 제외하는 내부 ID성 노이즈 키 필터
+NOISE_STAT_KEY_PATTERN = re.compile(
+    r"(_id$|profile_id|parts_string_id|model_name)"
 )
 
+NO_CATALOG_TEXT = "no upgrade catalog for this car"
 
-TIER_PATTERN = re.compile(
-    r"^(Stock|Street|Sport|Race|Rally|Drift|"
+TIER_PREFIX_PATTERN = re.compile(
+    r"^(Stock|Street|Sport|Race|Rally|Drift|Offroad|"
     r"Level\s+\d+|Upgraded)\b",
     re.IGNORECASE
 )
 
+COMPOUND_TIER_PATTERNS = [
+    (re.compile(r"\bSemi-Slick\b", re.IGNORECASE), "Semi-Slick"),
+    (re.compile(r"\bSlick\b", re.IGNORECASE), "Slick"),
+    (re.compile(r"\bOffroad\b", re.IGNORECASE), "Offroad"),
+    (re.compile(r"\bRally\b", re.IGNORECASE), "Rally"),
+    (re.compile(r"\bDrift\b", re.IGNORECASE), "Drift"),
+    (re.compile(r"\bSnow\b", re.IGNORECASE), "Snow"),
+    (re.compile(r"\bDrag\b", re.IGNORECASE), "Drag"),
+    (re.compile(r"\bVintage\b", re.IGNORECASE), "Vintage"),
+]
 
-def parse_upgrade_option(text):
 
-    text = normalize_text(text)
+# ==================================================
+# 헬퍼 함수
+# ==================================================
 
-    match = OPTION_PATTERN.fullmatch(text)
+def extract_tier(option_name):
+    """부품 이름에서 등급(Stock/Street/Sport/Race 등) 추출"""
 
-    if not match:
+    if not option_name:
         return None
 
-    option_name = match.group(1).strip()
-    price_text = match.group(2).strip()
+    name = normalize_text(str(option_name))
 
-    # 가격
-    if price_text.lower() == "stock":
-        price = 0
-    else:
-        price = int(
-            re.sub(r"[^0-9]", "", price_text)
-        )
+    prefix_match = TIER_PREFIX_PATTERN.match(name)
+    if prefix_match:
+        return prefix_match.group(1)
 
-    # 등급 추출
-    tier_match = TIER_PATTERN.match(option_name)
+    for pattern, label in COMPOUND_TIER_PATTERNS:
+        if pattern.search(name):
+            return label
 
-    tier = (
-        tier_match.group(1)
-        if tier_match
-        else None
-    )
-
-    return {
-        "name": option_name,
-        "tier": tier,
-        "price": price,
-        "is_stock": (
-            tier is not None
-            and tier.lower() == "stock"
-        )
-    }
+    return None
 
 
-# ==================================================
-# 업그레이드 옵션 카드 후보 추출
-# ==================================================
+def parse_price(raw_price):
+    """가격 필드를 정수(CR)로 변환"""
 
-def find_option_cards(container):
+    if raw_price is None:
+        return 0
 
-    results = {}
+    if isinstance(raw_price, (int, float)):
+        return int(raw_price)
 
-    tags = container.find_all(
-        ["div", "li", "article", "button", "a"]
-    )
+    text = str(raw_price).strip()
+    if not text or text.lower() in {"stock", "free"}:
+        return 0
 
-    for tag in tags:
+    digits = re.sub(r"[^0-9]", "", text)
+    return int(digits) if digits else 0
 
-        text = normalize_text(
-            tag.get_text(" ", strip=True)
-        )
 
-        # 한 카드에 Installed가 여러 개 있다면
-        # 여러 옵션을 포함하는 상위 컨테이너일 가능성이 높음
-        if text.count("Installed") != 1:
+def clean_physics_stats(raw_stats):
+    """원시 물리 파라미터(stats)에서 내부 ID성 노이즈 키만 제거하고 원본 값 보존"""
+
+    if not isinstance(raw_stats, dict):
+        return {}
+
+    cleaned = {}
+
+    for key, value in raw_stats.items():
+        if value is None:
             continue
 
-        option = parse_upgrade_option(text)
-
-        if not option:
+        if NOISE_STAT_KEY_PATTERN.search(str(key)):
             continue
 
-        key = (
-            option["name"],
-            option["price"]
-        )
+        cleaned[key] = value
 
-        results[key] = option
-
-    return list(results.values())
+    return cleaned
 
 
-# ==================================================
-# 부품 슬롯의 옵션 추출
-# ==================================================
+def is_catalog_unavailable(soup):
+    """차량에 업그레이드 카탈로그 자체가 등록되지 않은 페이지인지 판별"""
 
-def extract_slot_options(soup, slot_name):
+    for empty in soup.select(".panel-empty"):
+        text = normalize_text(empty.get_text(" ", strip=True)).lower()
+        if NO_CATALOG_TEXT in text:
+            return True
 
-    aliases = SLOT_ALIASES.get(
-        slot_name,
-        [slot_name]
-    )
-
-    # 슬롯 제목 후보 찾기
-    heading_tags = []
-
-    for tag in soup.find_all(True):
-
-        text = normalize_text(
-            tag.get_text(" ", strip=True)
-        )
-
-        if text == slot_name:
-            heading_tags.append(tag)
-
-    if not heading_tags:
-        return []
-
-    best_options = []
-
-    # 제목의 상위 DOM을 탐색
-    for heading in heading_tags:
-
-        parent = heading
-
-        for _ in range(8):
-
-            if parent is None:
-                break
-
-            candidates = find_option_cards(parent)
-
-            # 슬롯 이름과 연결되는 옵션만 선택
-            matched = []
-
-            for option in candidates:
-
-                option_text = option["name"].lower()
-
-                if any(
-                    alias.lower() in option_text
-                    for alias in aliases
-                ):
-                    matched.append(option)
-
-            # Engine Swap 등의 일부 항목은
-            # 옵션 카드에 슬롯명이 반복되지 않을 수 있음
-            if not matched and slot_name in {
-                "Engine Swap",
-                "Drivetrain Swap",
-            }:
-                matched = candidates
-
-            if len(matched) > len(best_options):
-                best_options = matched
-
-            parent = parent.parent
-
-    # 중복 제거
-    unique_options = {}
-
-    for option in best_options:
-
-        key = (
-            option["name"],
-            option["price"]
-        )
-
-        unique_options[key] = option
-
-    return list(unique_options.values())
+    page_text = normalize_text(soup.get_text(" ", strip=True)).lower()
+    return NO_CATALOG_TEXT in page_text
 
 
 # ==================================================
-# 전체 Upgrade Shop 파싱
+# 전체 Upgrade Shop 파싱 (<script id="build-data">)
 # ==================================================
 
 def parse_upgrade_shop(html, url):
+    """
+    Garage 페이지의 <script id="build-data" type="application/json">에서
+    전체 업그레이드 슬롯·부품·물리 파라미터(stats)·프리셋을 직접 파싱한다.
+    """
 
     soup = BeautifulSoup(html, "lxml")
+
+    data_script = soup.select_one(
+        'script#build-data[type="application/json"]'
+    ) or soup.find("script", id="build-data")
+
+    if not data_script:
+        if is_catalog_unavailable(soup):
+            return {
+                "status": "unavailable",
+                "reason": "no_upgrade_catalog",
+                "source_url": url,
+                "category_count": 0,
+                "slot_count": 0,
+                "collected_slot_count": 0,
+                "option_count": 0,
+                "physics_option_count": 0,
+                "empty_free_option_count": 0,
+                "slot_order": [],
+                "presets": [],
+                "base_unlocked": {},
+                "categories": {},
+                "missing_slots": [],
+            }
+
+        raise ValueError(
+            "Garage build-data JSON 스크립트를 찾을 수 없습니다."
+        )
+
+    raw_json = (data_script.string or data_script.get_text() or "").strip()
+
+    if not raw_json:
+        raise ValueError(
+            "Garage build-data JSON 내용이 비어 있습니다."
+        )
+
+    try:
+        build_data = json.loads(raw_json)
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"Garage build-data JSON 파싱 실패: {error}"
+        ) from error
+
+    areas = build_data.get("areas") or []
 
     categories = {}
     missing_slots = []
@@ -412,50 +360,122 @@ def parse_upgrade_shop(html, url):
     total_slots = 0
     collected_slots = 0
     total_options = 0
+    physics_option_count = 0
+    empty_free_option_count = 0
 
-    for category, slots in UPGRADE_CATEGORIES.items():
+    for area in areas:
+        if not isinstance(area, dict):
+            continue
 
-        category_data = {}
+        area_key = area.get("key") or ""
+        area_name = (
+            AREA_LABELS.get(area_key)
+            or area.get("label")
+            or area.get("name")
+            or area.get("title")
+            or area_key
+            or "Unknown"
+        )
 
-        for slot in slots:
+        category_data = categories.setdefault(area_name, {})
+
+        for slot_obj in area.get("slots") or []:
+            if not isinstance(slot_obj, dict):
+                continue
 
             total_slots += 1
 
-            options = extract_slot_options(
-                soup,
-                slot
+            slot_key = slot_obj.get("slot") or slot_obj.get("key") or ""
+            slot_label = (
+                slot_obj.get("label")
+                or slot_obj.get("name")
+                or slot_key
+                or "Unknown"
             )
+            stock_idx = slot_obj.get("stockIdx")
 
-            category_data[slot] = options
+            parsed_options = []
 
-            if options:
-                collected_slots += 1
-                total_options += len(options)
-            else:
-                missing_slots.append({
-                    "category": category,
-                    "slot": slot
+            for idx, opt in enumerate(slot_obj.get("opts") or []):
+                if not isinstance(opt, dict):
+                    continue
+
+                # build-data의 opt["tier"]에 실제 옵션 전체 이름이 들어 있음
+                option_name = normalize_text(
+                    str(opt.get("name") or opt.get("tier") or "")
+                )
+                tier = extract_tier(option_name)
+                price = parse_price(opt.get("price"))
+
+                if isinstance(stock_idx, int):
+                    is_stock = (idx == stock_idx)
+                else:
+                    is_stock = (
+                        price == 0
+                        and tier is not None
+                        and tier.lower() == "stock"
+                    )
+
+                stats = clean_physics_stats(opt.get("stats"))
+                has_physics = len(stats) > 0
+                is_free_duplicate = (
+                    not is_stock
+                    and price == 0
+                    and not has_physics
+                )
+
+                if has_physics:
+                    physics_option_count += 1
+                if is_free_duplicate:
+                    empty_free_option_count += 1
+
+                parsed_options.append({
+                    "id": opt.get("id"),
+                    "slot_key": slot_key,
+                    "index": idx,
+                    "name": option_name,
+                    "tier": tier,
+                    "price": price,
+                    "is_stock": is_stock,
+                    "mfr": opt.get("mfr"),
+                    "stats": stats,
+                    "has_physics": has_physics,
+                    "is_free_duplicate": is_free_duplicate,
                 })
 
-        categories[category] = category_data
+            category_data[slot_label] = parsed_options
 
-    # 수집 결과 상태
-    if collected_slots == total_slots:
+            if parsed_options:
+                collected_slots += 1
+                total_options += len(parsed_options)
+            else:
+                missing_slots.append({
+                    "category": area_name,
+                    "slot": slot_label,
+                    "slot_key": slot_key,
+                })
+
+    # 수집 결과 상태 판정
+    if total_slots > 0 and collected_slots == total_slots:
         status = "success"
-
     elif collected_slots > 0:
         status = "partial"
-
     else:
         status = "failed"
 
     return {
         "status": status,
         "source_url": url,
+        "parser_version": "build-data-v2",
         "category_count": len(categories),
         "slot_count": total_slots,
         "collected_slot_count": collected_slots,
         "option_count": total_options,
+        "physics_option_count": physics_option_count,
+        "empty_free_option_count": empty_free_option_count,
+        "slot_order": build_data.get("slotOrder") or [],
+        "presets": build_data.get("presets") or [],
+        "base_unlocked": build_data.get("baseUnlocked") or {},
         "categories": categories,
-        "missing_slots": missing_slots
+        "missing_slots": missing_slots,
     }
