@@ -22,6 +22,7 @@ export interface CarCardProps {
   eager?: boolean;
   onAddClick?: () => void;
   onFavoriteClick?: () => void;
+  onCardClick?: () => void;
 }
 
 const PI_CLASS_COLORS: Record<string, string> = {
@@ -60,6 +61,7 @@ export default function CarCard({
   eager = false,
   onAddClick,
   onFavoriteClick,
+  onCardClick,
 }: CarCardProps) {
   const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
@@ -81,7 +83,19 @@ export default function CarCard({
 
   return (
     <>
-      <div className="rounded-2xl h-70 w-100 relative flex shadow-sm shadow-black/50 bg-white cursor-pointer transition-all duration-200 ease-out hover:scale-102 hover:z-10 hover:shadow-xl">
+      <div
+        role={onCardClick ? "button" : undefined}
+        tabIndex={onCardClick ? 0 : undefined}
+        onClick={() => onCardClick?.()}
+        onKeyDown={(e) => {
+          if (!onCardClick || e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onCardClick();
+          }
+        }}
+        className="rounded-2xl h-70 w-100 relative flex shadow-sm shadow-black/50 bg-white cursor-pointer transition-all duration-200 ease-out hover:scale-102 hover:z-10 hover:shadow-xl"
+      >
         <div className="w-fit h-fit p-2 absolute left-1 top-1">
           {showLogo ? (
             <Image

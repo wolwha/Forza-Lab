@@ -453,6 +453,15 @@ export default function GaragePage() {
     }
   };
 
+  const handleCardClick = (car: (typeof allCars)[number]) => {
+    // TODO: 차량 정보 페이지가 준비되면 router.push(`/cars/${...}`) 등으로 라우팅 연결
+    console.log("차량 정보 페이지 이동 예정:", {
+      car_id: car.car_id,
+      manufacturer: car.manufacturer,
+      name: car.name,
+    });
+  };
+
   return (
     <div>
       <Header page="garage" />
@@ -510,6 +519,7 @@ export default function GaragePage() {
                     eager={index < 8}
                     onAddClick={() => handleToggleAdd(car)}
                     onFavoriteClick={() => handleToggleFavorite(car)}
+                    onCardClick={() => handleCardClick(car)}
                   />
                 </div>
               );

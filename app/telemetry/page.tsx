@@ -2,8 +2,15 @@
 
 import TelemetryGraph from "@/components/Graph";
 import Header from "@/components/Header";
+import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import {
+  findSpecGroup,
+  getCarSlug,
+  getSpecValue,
+  type RawCarData,
+} from "@/lib/car-utils";
 
 // ==========================================
 // 1. 타입 정의
@@ -565,6 +572,129 @@ export default function TelemetryDashboardPage() {
 
   const guideInfo = activeCategory ? PURPOSE_GUIDES[activeCategory] : null;
 
+  interface TelemetryCarItem {
+    carId: string;
+    slug: string;
+    imageUrl: string | null;
+    manufacturerLogoUrl: string | null;
+    manufacturer: string;
+    year: string;
+    model: string;
+    label: string;
+  }
+
+  const [carList, setCarList] = useState<TelemetryCarItem[]>([]);
+  const [selectedCar, setSelectedCar] = useState<TelemetryCarItem | null>(null);
+  const [loadedImageUrl, setLoadedImageUrl] = useState<string | null>(null);
+  const isCarImageLoaded =
+    Boolean(selectedCar?.imageUrl) && loadedImageUrl === selectedCar?.imageUrl;
+  const [isCarDropdownOpen, setIsCarDropdownOpen] = useState(false);
+  const [carSearchQuery, setCarSearchQuery] = useState("");
+  const carDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const filteredCars = useMemo(() => {
+    const query = carSearchQuery.trim().toLowerCase();
+    if (!query) return carList;
+    return carList.filter((car) => car.label.toLowerCase().includes(query));
+  }, [carList, carSearchQuery]);
+
+  const telemetryStatus: "disconnected" | "connected" | "recording" = isRecording
+    ? "recording"
+    : connectionStatus === "connected"
+      ? "connected"
+      : "disconnected";
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCars() {
+      try {
+        const response = await fetch("/cars.jsonl");
+        if (!response.ok) return;
+
+        const text = await response.text();
+        const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
+
+        const parsedCars: TelemetryCarItem[] = lines.map((line) => {
+          const raw = JSON.parse(line) as RawCarData;
+          const identity = findSpecGroup(raw.specifications, "Identity");
+          const manufacturer = getSpecValue(identity, "Make");
+          const year = getSpecValue(identity, "Year");
+          const model = getSpecValue(identity, "Model");
+          return {
+            carId: raw.source_url,
+            slug: getCarSlug(raw),
+            imageUrl: raw.image_url || null,
+            manufacturerLogoUrl: raw.manufacturer_logo_url || null,
+            manufacturer,
+            year,
+            model,
+            label: `${manufacturer} ${year} ${model}`,
+          };
+        });
+
+        if (cancelled) return;
+
+        setCarList(parsedCars);
+
+        const queryCarId = new URLSearchParams(window.location.search).get(
+          "car_id",
+        );
+        let savedCarId: string | null = null;
+        try {
+          savedCarId = localStorage.getItem("forza_telemetry_selected_car_id");
+        } catch {
+          savedCarId = null;
+        }
+        const targetCarId = queryCarId || savedCarId;
+        if (targetCarId) {
+          const matched = parsedCars.find(
+            (car) => car.carId === targetCarId || car.slug === targetCarId,
+          );
+          if (matched) {
+            setSelectedCar(matched);
+            if (queryCarId) {
+              try {
+                localStorage.setItem(
+                  "forza_telemetry_selected_car_id",
+                  matched.carId,
+                );
+              } catch {
+                // localStorage 저장 실패 무시
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.error("[Telemetry] 차량 정보 로드 실패:", error);
+      }
+    }
+
+    loadCars();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isCarDropdownOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        carDropdownRef.current &&
+        !carDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsCarDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isCarDropdownOpen]);
+
   // ========================================
   // 6. 주행 기록 시작
   // ========================================
@@ -980,14 +1110,128 @@ export default function TelemetryDashboardPage() {
       </div>
       <div className="flex flex-col gap-3">
         <div className="flex gap-3 relative">
-          <div className="h-full w-full bg-white rounded-2xl p-3">
-            텔레메트리 연결 현황
+          <div className="h-full w-fit shrink-0 bg-white rounded-2xl p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span
+                  className={`inline-block w-2.5 h-2.5 rounded-full shrink-0 ${
+                    telemetryStatus === "recording"
+                      ? "bg-red-500 animate-pulse"
+                      : telemetryStatus === "connected"
+                        ? "bg-emerald-500"
+                        : "bg-gray-400"
+                  }`}
+                />
+                <span className="font-bold">{telemetryStatus}</span>
+              </span>
+              <div ref={carDropdownRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsCarDropdownOpen((prev) => !prev)}
+                  className="border rounded px-2 py-1 text-sm w-auto whitespace-nowrap"
+                >
+                  {selectedCar ? selectedCar.label : "차량 선택"}
+                </button>
+                {isCarDropdownOpen && (
+                  <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-white border rounded-xl overflow-hidden flex flex-col">
+                    <div className="max-h-60 overflow-y-auto">
+                      {filteredCars.length > 0 ? (
+                        filteredCars.map((car) => (
+                          <button
+                            key={car.carId}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCar(car);
+                              try {
+                                localStorage.setItem(
+                                  "forza_telemetry_selected_car_id",
+                                  car.carId,
+                                );
+                              } catch (error) {
+                                console.error(
+                                  "[Telemetry] 선택 차량 저장 실패:",
+                                  error,
+                                );
+                              }
+                              setIsCarDropdownOpen(false);
+                              setCarSearchQuery("");
+                            }}
+                            className="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100"
+                          >
+                            {car.label}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="px-3 py-2 text-sm text-gray-500">
+                          검색 결과가 없습니다.
+                        </div>
+                      )}
+                    </div>
+                    <div className="border-t p-2 bg-white shrink-0">
+                      <input
+                        type="text"
+                        value={carSearchQuery}
+                        onChange={(e) => setCarSearchQuery(e.target.value)}
+                        placeholder="차량 검색..."
+                        className="w-full border rounded px-2 py-1 text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex justify-center">
+              {selectedCar?.imageUrl ? (
+                <div className="relative w-[300px] aspect-[16/9]">
+                  {!isCarImageLoaded && (
+                    <div className="absolute inset-0 bg-gray-200 rounded-xl animate-pulse" />
+                  )}
+                  <Image
+                    key={selectedCar.carId}
+                    src={selectedCar.imageUrl}
+                    alt={`${selectedCar.year} ${selectedCar.manufacturer} ${selectedCar.model}`}
+                    width={640}
+                    height={360}
+                    sizes="300px"
+                    onLoad={() => setLoadedImageUrl(selectedCar.imageUrl)}
+                    onError={() => setLoadedImageUrl(selectedCar.imageUrl)}
+                    className={`w-full h-full object-contain transition-opacity duration-200 ${
+                      isCarImageLoaded ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                </div>
+              ) : (
+                <span>차량 이미지 없음</span>
+              )}
+            </div>
+            <div className="flex justify-center">
+              {selectedCar ? (
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  {selectedCar.manufacturerLogoUrl && (
+                    <span className="inline-flex items-center justify-center shrink-0 bg-gray-200 px-[5px] py-[3px] rounded-2xl">
+                      <Image
+                        src={selectedCar.manufacturerLogoUrl}
+                        alt={selectedCar.manufacturer}
+                        width={24}
+                        height={24}
+                        className="h-[1em] w-auto object-contain drop-shadow-[0_0_1px_rgba(0,0,0,0.85)]"
+                      />
+                    </span>
+                  )}
+                  <span>
+                    {selectedCar.manufacturer} {selectedCar.year} {selectedCar.model}
+                  </span>
+                </span>
+              ) : (
+                <span className="whitespace-nowrap">선택된 차량 없음</span>
+              )}
+            </div>
           </div>
-          <div className="h-fit w-full bg-white rounded-2xl p-3">
+          <div className="h-fit flex-1 min-w-0 bg-white rounded-2xl p-3">
             <h2>기록 설정</h2>
             <span>모드</span>
             <br />
-            <span>선택한 차량</span>
+            <span>추천 트랙</span>
           </div>
         </div>
         <div className="bg-white w-full h-full rounded-2xl pb-5">
